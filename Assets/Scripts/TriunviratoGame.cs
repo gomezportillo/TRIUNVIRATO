@@ -12,6 +12,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     public enum MatchStatus { WaitingForPlayers, InProgress, Finished }
     private enum DamageCategory { Hero = 0, Tower = 1, SpecialAbility = 2, Clone = 3 }
     private const float CastleStartHealth = 100f;
+    private const float SunFlareExtraMoveDuration = 10f;
     private const int SpecialAbilityStars = 3;
     private const string FireRageAbilityId = "fire_rage";
     private const string HeroCloneAbilityId = "hero_clone";
@@ -20,6 +21,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     private const string WaterTornadoAbilityId = "water_tornado";
     private const string ElectricBirdAbilityId = "electric_bird";
     private static readonly int TornadoTransformTriggerId = Animator.StringToHash("TransformToFire");
+    private static readonly int NightFogColorPropertyId = Shader.PropertyToID("_FogColor");
     [SerializeField] private Transform tierraHero;
     [SerializeField] private Transform aireHero;
     [SerializeField] private Transform marHero;
@@ -28,7 +30,6 @@ public sealed class TriunviratoGame : MonoBehaviour
     [SerializeField] private HeroConfig marConfig;
     [SerializeField] private Transform enemySpawner;
     [SerializeField] private Transform knightSpawn;
-    [SerializeField] private BlinkImage mapFrameBlinkImage;
     [SerializeField] private GameObject mainGate;
     [SerializeField] private Transform castleTarget;
     [SerializeField] private Material mapMotionMaterial;
@@ -108,6 +109,8 @@ public sealed class TriunviratoGame : MonoBehaviour
     private bool sunFlareMoving;
     private float redSunFlareMoveElapsed;
     private bool redSunFlareMoving;
+    private SpriteRenderer nightFogRenderer;
+    private MaterialPropertyBlock nightFogPropertyBlock;
     private float mapFrameAnimationSpeed = 1f;
     private bool paused;
     private bool finished;
@@ -345,6 +348,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     private void Start()
     {
         CacheMapRenderers();
+        CacheNightFog();
         CacheFlares();
         if (mainGate == null) mainGate = GameObject.Find("Main_gate");
         if (mainGate != null) mainGate.SetActive(false);
@@ -354,11 +358,6 @@ public sealed class TriunviratoGame : MonoBehaviour
         {
             GameObject spawn = GameObject.Find("KnightSpawn");
             if (spawn != null) knightSpawn = spawn.transform;
-        }
-        if (mapFrameBlinkImage == null)
-        {
-            GameObject mapFrame = GameObject.Find("Map_frame");
-            if (mapFrame != null) mapFrameBlinkImage = mapFrame.GetComponent<BlinkImage>();
         }
         if (mainGate == null) mainGate = GameObject.Find("Main_gate");
         if (gameCamera != null && gameCamera.orthographic)
@@ -389,6 +388,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     private void Update()
     {
         UpdateFlares();
+        UpdateNightFogOpacity();
         UpdateSunFlareMovement();
         UpdateRedSunFlareMovement();
         if (!finalBossIntroLock)
@@ -2468,7 +2468,6 @@ public sealed class TriunviratoGame : MonoBehaviour
     private void BeginNightWave()
     {
         nightWaveActive = true;
-        SetNightMapObjects(true);
         if (mapFrameAnimator != null) mapFrameAnimator.speed = 0f;
         TransitionToMap(nightMap);
         GameSoundManager.Instance?.PlayNightHowl(nightStartSound, nightStartVolume);
@@ -2477,17 +2476,16 @@ public sealed class TriunviratoGame : MonoBehaviour
     private void EndNightWave()
     {
         nightWaveActive = false;
-        SetNightMapObjects(false);
         if (mapFrameAnimator != null) mapFrameAnimator.speed = mapFrameAnimationSpeed;
     }
 
     private void CacheMapRenderers()
     {
-        GameObject map = GameObject.Find("Map");
-        GameObject morning = GameObject.Find("Map_morning");
-        GameObject sunset = GameObject.Find("Map_sunset");
-        GameObject night = GameObject.Find("Map_night");
-        GameObject finalBoss = GameObject.Find("Map_final_boss");
+        GameObject map = FindSceneObjectIncludingInactive("Map");
+        GameObject morning = FindSceneObjectIncludingInactive("Map_morning");
+        GameObject sunset = FindSceneObjectIncludingInactive("Map_sunset");
+        GameObject night = FindSceneObjectIncludingInactive("Map_night");
+        GameObject finalBoss = FindSceneObjectIncludingInactive("Map_final_boss");
         finalBossMap = finalBoss != null ? finalBoss.GetComponent<SpriteRenderer>() : null;
         mapRenderers = new SpriteRenderer[]
         {
@@ -2536,6 +2534,42 @@ public sealed class TriunviratoGame : MonoBehaviour
             redSunFlareComponent.intensity = 0f;
             redSunFlare.SetActive(false);
         }
+    }
+
+    private void CacheNightFog()
+    {
+        GameObject fogObject = FindSceneObjectIncludingInactive("NightFog");
+        nightFogRenderer = fogObject != null ? fogObject.GetComponent<SpriteRenderer>() : null;
+        if (nightFogRenderer == null) return;
+
+        nightFogRenderer.gameObject.SetActive(false);
+        if (nightFogRenderer.sharedMaterial == null || !nightFogRenderer.sharedMaterial.HasProperty(NightFogColorPropertyId))
+            return;
+
+        nightFogPropertyBlock = new MaterialPropertyBlock();
+        nightFogRenderer.GetPropertyBlock(nightFogPropertyBlock);
+    }
+
+    private void UpdateNightFogOpacity()
+    {
+        if (nightFogRenderer == null) return;
+
+        float nightAlpha = nightMap != null ? Mathf.Clamp01(nightMap.color.a) : 0f;
+        Material material = nightFogRenderer.sharedMaterial;
+        bool hasFogColor = material != null && material.HasProperty(NightFogColorPropertyId);
+        float materialAlpha = hasFogColor ? Mathf.Clamp01(material.GetColor(NightFogColorPropertyId).a) : 1f;
+        float rendererAlpha = Mathf.Clamp01(nightFogRenderer.color.a);
+        if (nightFogPropertyBlock != null && hasFogColor)
+        {
+            Color fogColor = material.GetColor(NightFogColorPropertyId);
+            fogColor.a *= nightAlpha * rendererAlpha;
+            nightFogPropertyBlock.SetColor(NightFogColorPropertyId, fogColor);
+            nightFogRenderer.SetPropertyBlock(nightFogPropertyBlock);
+        }
+
+        bool shouldBeActive = nightAlpha > 0.001f && materialAlpha > 0.001f && rendererAlpha > 0.001f;
+        if (nightFogRenderer.gameObject.activeSelf != shouldBeActive)
+            nightFogRenderer.gameObject.SetActive(shouldBeActive);
     }
 
     private static GameObject FindSceneObjectIncludingInactive(string objectName)
@@ -2591,7 +2625,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         position.y = sunFlareMoveStartY;
         sunFlare.transform.position = position;
         sunFlareMoveElapsed = 0f;
-        sunFlareMoveDuration = Mathf.Max(0.01f, remainingToSpawn * GetEnemySpawnInterval());
+        sunFlareMoveDuration = Mathf.Max(0.01f, remainingToSpawn * GetEnemySpawnInterval() + SunFlareExtraMoveDuration);
         sunFlareMoving = true;
     }
 
@@ -2631,12 +2665,18 @@ public sealed class TriunviratoGame : MonoBehaviour
     {
         if (mapRenderers == null) return;
         for (int i = 0; i < mapRenderers.Length; i++)
+        {
+            if (i == 0 && mapRenderers[i] != null && !mapRenderers[i].gameObject.activeSelf)
+                mapRenderers[i].gameObject.SetActive(true);
             SetMapAlpha(mapRenderers[i], i == 0 ? 1f : 0f);
+        }
     }
 
     private void TransitionToMap(SpriteRenderer target)
     {
         if (target == null || mapRenderers == null) return;
+        if (!target.gameObject.activeSelf)
+            target.gameObject.SetActive(true);
         BeginSunFlareMovement(target);
         if (nightFadeCoroutine != null) StopCoroutine(nightFadeCoroutine);
         nightFadeCoroutine = StartCoroutine(FadeToMap(target));
@@ -2677,14 +2717,8 @@ public sealed class TriunviratoGame : MonoBehaviour
     {
         if (nightFadeCoroutine != null) { StopCoroutine(nightFadeCoroutine); nightFadeCoroutine = null; }
         nightWaveActive = false;
-        SetNightMapObjects(false);
         ResetMapLayers();
         if (mapFrameAnimator != null) mapFrameAnimator.speed = mapFrameAnimationSpeed;
-    }
-
-    private void SetNightMapObjects(bool isNight)
-    {
-        if (mapFrameBlinkImage != null) mapFrameBlinkImage.enabled = !isNight;
     }
 
     private void UpdateEnemies()

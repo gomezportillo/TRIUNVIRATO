@@ -35,7 +35,7 @@ Material:
     m_Floats:
     - _MaskThreshold: 0.5
     - _MaskFeather: 0.14
-    - _MotionAmount: 0.0018
+    - _MotionAmount: 0.0025
     - _MotionSpeed: 0.35
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
