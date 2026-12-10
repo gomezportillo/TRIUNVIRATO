@@ -156,6 +156,7 @@ public sealed class LocalControlServer : MonoBehaviour
         public float damageByTower;
         public float damageBySpecialAbility;
         public float damageByClone;
+        public float damageToBosses;
         public bool restartRequested;
         public bool readyRequested;
         public bool hasUpgradeOffer;
@@ -271,6 +272,7 @@ public sealed class LocalControlServer : MonoBehaviour
         public string PlayerName;
         public bool Developer;
         public bool ObjectiveTabOpen;
+        public int ObjectiveTabArmyIndex = -1;
         public bool Connected;
         public int ClientId = -1;
         public float DisconnectedAt;
@@ -828,8 +830,9 @@ public sealed class LocalControlServer : MonoBehaviour
         session.ClientId = clientId;
         session.DisconnectedAt = 0f;
         session.ObjectiveTabOpen = false;
-        if (game != null && session.ArmyIndex >= 0 && session.ArmyIndex < 3)
-            game.SetHeroRangePreview((ArmyType)session.ArmyIndex, false);
+        if (game != null && session.ObjectiveTabArmyIndex >= 0 && session.ObjectiveTabArmyIndex < 3)
+            game.SetHeroRangePreview((ArmyType)session.ObjectiveTabArmyIndex, false);
+        session.ObjectiveTabArmyIndex = -1;
         sessionsByClient[clientId] = session;
         response.selectedArmy = GetArmyName(session.ArmyIndex);
         response.developerMode = session.Developer;
@@ -889,7 +892,7 @@ public sealed class LocalControlServer : MonoBehaviour
     private bool SetHeroTargetPriority(PlayerSession session, string armyName, string priority, out string message)
     {
         message = null;
-        if (!TryGetPlayerArmy(session, armyName, out ArmyType army, out message)) return false;
+        if (!TryGetControllableArmy(session, armyName, out ArmyType army, out message)) return false;
         if (priority != "bosses" && priority != "enemies")
         {
             message = "Prioridad de objetivo no válida.";
@@ -903,11 +906,28 @@ public sealed class LocalControlServer : MonoBehaviour
     private bool SetObjectiveTab(PlayerSession session, string armyName, bool open, out string message)
     {
         message = null;
-        if (!TryGetPlayerArmy(session, armyName, out ArmyType army, out message)) return false;
+        if (!TryGetControllableArmy(session, armyName, out ArmyType army, out message)) return false;
+        if (session.Developer && session.ObjectiveTabOpen && session.ObjectiveTabArmyIndex >= 0 &&
+            session.ObjectiveTabArmyIndex != (int)army)
+            game.SetHeroRangePreview((ArmyType)session.ObjectiveTabArmyIndex, false);
         session.ObjectiveTabOpen = open;
+        session.ObjectiveTabArmyIndex = open ? (int)army : -1;
         game.SetHeroRangePreview(army, open);
         message = open ? "Rango del héroe visible." : "Rango del héroe oculto.";
         return true;
+    }
+
+    private bool TryGetControllableArmy(PlayerSession session, string armyName, out ArmyType army, out string message)
+    {
+        if (session != null && session.Developer)
+        {
+            message = null;
+            if (game != null && TryParseArmy(armyName, out army)) return true;
+            army = default;
+            message = "El héroe seleccionado no está disponible.";
+            return false;
+        }
+        return TryGetPlayerArmy(session, armyName, out army, out message);
     }
 
     private bool TryGetPlayerArmy(PlayerSession session, string armyName, out ArmyType army, out string message)
@@ -999,8 +1019,9 @@ public sealed class LocalControlServer : MonoBehaviour
         session.Connected = false;
         session.ClientId = -1;
         session.ObjectiveTabOpen = false;
-        if (game != null && session.ArmyIndex >= 0 && session.ArmyIndex < 3)
-            game.SetHeroRangePreview((ArmyType)session.ArmyIndex, false);
+        if (game != null && session.ObjectiveTabArmyIndex >= 0 && session.ObjectiveTabArmyIndex < 3)
+            game.SetHeroRangePreview((ArmyType)session.ObjectiveTabArmyIndex, false);
+        session.ObjectiveTabArmyIndex = -1;
         session.DisconnectedAt = Time.realtimeSinceStartup;
         Debug.Log("Sesión desconectada. Ejército reservado: " + GetArmyName(session.ArmyIndex) +
                   (session.Developer ? " (desarrollador)" : string.Empty) + ".", this);
@@ -1010,7 +1031,11 @@ public sealed class LocalControlServer : MonoBehaviour
     private void ResetObjectiveTabStates()
     {
         foreach (PlayerSession session in sessionsByToken.Values)
-            if (session != null) session.ObjectiveTabOpen = false;
+        {
+            if (session == null) continue;
+            session.ObjectiveTabOpen = false;
+            session.ObjectiveTabArmyIndex = -1;
+        }
         if (game == null) return;
         game.SetHeroRangePreview(ArmyType.Tierra, false);
         game.SetHeroRangePreview(ArmyType.Aire, false);
@@ -1237,8 +1262,8 @@ public sealed class LocalControlServer : MonoBehaviour
             towerAttackCooldown = towerManager.GetCurrentCooldown(army),
             canControl = canControl,
             heroBossTargetPriority = game != null && game.GetHeroBossTargetPriority(army),
-            heroRangePreviewVisible = session != null && !session.Developer &&
-                session.ArmyIndex == (int)army && session.ObjectiveTabOpen,
+            heroRangePreviewVisible = session != null && session.ObjectiveTabOpen &&
+                session.ObjectiveTabArmyIndex == (int)army,
             objectiveTabOpen = armySession != null && armySession.ObjectiveTabOpen,
             objectivePlayerName = armySession != null ? armySession.PlayerName : null,
             heroDamage = game != null ? game.GetHeroDamage(army) : 0f,
@@ -1338,6 +1363,7 @@ public sealed class LocalControlServer : MonoBehaviour
             damageByTower = game != null ? game.GetDamageByTower(army) : 0f,
             damageBySpecialAbility = game != null ? game.GetDamageBySpecialAbility(army) : 0f,
             damageByClone = game != null ? game.GetDamageByClone(army) : 0f,
+            damageToBosses = game != null ? game.GetDamageToBosses(army) : 0f,
             restartRequested = restartRequestedByArmy[(int)army],
             readyRequested = (game != null && game.IsPaused
                 ? continueRequestedByArmy[(int)army]

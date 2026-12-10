@@ -102,13 +102,17 @@ public sealed class TriunviratoGame : MonoBehaviour
     private readonly float[] heroRangeFixedBonus = new float[3];
     private readonly float[] heroSplashMultipliers = { 1f, 1f, 1f };
     private readonly bool[] heroBossTargetPriority = new bool[3];
+    private readonly float[] upgradeOfferSelectableAt = new float[3];
     private readonly bool[] heroRangePreviewVisible = new bool[3];
     private readonly LineRenderer[] heroRangeIndicators = new LineRenderer[3];
+    private readonly LineRenderer[] heroImpactIndicators = new LineRenderer[3];
     private Material heroRangeIndicatorMaterial;
     private readonly float[] heroSplashFixedBonus = new float[3];
     private readonly float[] heroDamageFixedBonus = new float[3];
     private readonly float[,] damageDealt = new float[3, 4];
     private readonly float[,] finalDamageDealt = new float[3, 4];
+    private readonly float[] damageToBosses = new float[3];
+    private readonly float[] finalDamageToBosses = new float[3];
     private float marBossDamageBonusPercent;
     [Header("Progresión individual")]
     [SerializeField, Min(1f)] private float tierraExperienceToLevel = 100f;
@@ -228,6 +232,8 @@ public sealed class TriunviratoGame : MonoBehaviour
     public float GetDamageByTower(ArmyType army) => GetDamageForSummary(army, DamageCategory.Tower);
     public float GetDamageBySpecialAbility(ArmyType army) => GetDamageForSummary(army, DamageCategory.SpecialAbility);
     public float GetDamageByClone(ArmyType army) => GetDamageForSummary(army, DamageCategory.Clone);
+    public float GetDamageToBosses(ArmyType army) => !IsValidArmy(army) ? 0f :
+        matchStatus == MatchStatus.Finished ? finalDamageToBosses[(int)army] : damageToBosses[(int)army];
     public float GetExperienceFraction(ArmyType army) => Mathf.Clamp01(GetExperience(army) / Mathf.Max(1f, GetExperienceNeeded(army)));
     private float ExperienceNeededFor(ArmyType army, int level) => Mathf.Max(1f, GetBaseExperienceToLevel(army) * Mathf.Pow(1f + experienceGrowthPerLevel, Mathf.Max(0, level - 1)));
     private float GetBaseExperienceToLevel(ArmyType army) => army == ArmyType.Tierra ? tierraExperienceToLevel : army == ArmyType.Aire ? aireExperienceToLevel : marExperienceToLevel;
@@ -567,6 +573,8 @@ public sealed class TriunviratoGame : MonoBehaviour
         Array.Clear(heroDamageFixedBonus, 0, heroDamageFixedBonus.Length);
         Array.Clear(damageDealt, 0, damageDealt.Length);
         Array.Clear(finalDamageDealt, 0, finalDamageDealt.Length);
+        Array.Clear(damageToBosses, 0, damageToBosses.Length);
+        Array.Clear(finalDamageToBosses, 0, finalDamageToBosses.Length);
         marBossDamageBonusPercent = 0f;
         Array.Clear(heroAttackRateFixedBonus, 0, heroAttackRateFixedBonus.Length);
         Array.Clear(heroRangeFixedBonus, 0, heroRangeFixedBonus.Length);
@@ -790,6 +798,8 @@ public sealed class TriunviratoGame : MonoBehaviour
         message = "No hay una oferta pendiente.";
         if (!CanCombat || !IsValidArmy(army) || string.IsNullOrEmpty(id)) return false;
         int index = (int)army;
+        if (Time.unscaledTime < upgradeOfferSelectableAt[index])
+        { message = "Espera un momento antes de elegir una mejora."; return false; }
         List<UpgradeOffer[]> queue = queuedBossOffers[index].Count > 0 ? queuedBossOffers[index] : queuedUpgradeOffers[index];
         UpgradeOffer offer = queue.Count == 0 ? null : Array.Find(queue[0], item => item != null && item.id == id && !string.IsNullOrEmpty(offerToken) && item.offerToken == offerToken);
         if (offer == null)
@@ -800,7 +810,10 @@ public sealed class TriunviratoGame : MonoBehaviour
         { message = "La mejora ya no está disponible."; return false; }
         else ApplyUpgradeEffect(army, definition,
             offer.stars >= 3 ? definition.legendaryEffect : UpgradeCatalog.GetOfferEffect(definition, offer.stars));
+        upgradeOfferSelectableAt[index] = 0f;
         queue.RemoveAt(0);
+        if (queuedBossOffers[index].Count > 0 || queuedUpgradeOffers[index].Count > 0)
+            upgradeOfferSelectableAt[index] = Time.unscaledTime + 1f;
         StateRevision++;
         message = "Mejora aplicada: " + offer.name + ".";
         return true;
@@ -878,7 +891,9 @@ public sealed class TriunviratoGame : MonoBehaviour
         int index = (int)army;
         levels[index]++;
         PlayLevelUpEffect(army);
+        bool noPendingOffers = queuedBossOffers[index].Count == 0 && queuedUpgradeOffers[index].Count == 0;
         queuedUpgradeOffers[index].Add(GenerateLevelOffer(army));
+        if (noPendingOffers) upgradeOfferSelectableAt[index] = Time.unscaledTime + 1f;
     }
 
     private void ForceLevelUpAllHeroesForDebug()
@@ -1020,7 +1035,12 @@ public sealed class TriunviratoGame : MonoBehaviour
 
     private void QueueBossOffers()
     {
-        for (int i = 0; i < 3; i++) queuedBossOffers[i].Add(GenerateProgressionOffer((ArmyType)i, 3));
+        for (int i = 0; i < 3; i++)
+        {
+            bool newActiveOffer = queuedBossOffers[i].Count == 0;
+            queuedBossOffers[i].Add(GenerateProgressionOffer((ArmyType)i, 3));
+            if (newActiveOffer) upgradeOfferSelectableAt[i] = Time.unscaledTime + 1f;
+        }
         StateRevision++;
     }
 
@@ -1868,23 +1888,20 @@ public sealed class TriunviratoGame : MonoBehaviour
 
     private Enemy SelectLightningTarget()
     {
-        Enemy firstBoss = null;
-        Enemy highestHealthEnemy = null;
+        bool bossesFirst = heroBossTargetPriority[(int)ArmyType.Mar];
+        Enemy preferred = FindHighestHealthEnemyByBossType(bossesFirst);
+        return preferred != null ? preferred : FindHighestHealthEnemyByBossType(!bossesFirst);
+    }
+
+    private Enemy FindHighestHealthEnemyByBossType(bool bossesOnly)
+    {
+        Enemy best = null;
         foreach (Enemy enemy in enemies)
         {
-            if (enemy == null || enemy.IsDead)
-                continue;
-            if (enemy.IsBoss)
-            {
-                if (firstBoss == null)
-                    firstBoss = enemy;
-            }
-            else if (highestHealthEnemy == null || enemy.CurrentHealth > highestHealthEnemy.CurrentHealth)
-            {
-                highestHealthEnemy = enemy;
-            }
+            if (enemy == null || enemy.IsDead || enemy.IsBoss != bossesOnly) continue;
+            if (best == null || enemy.CurrentHealth > best.CurrentHealth) best = enemy;
         }
-        return firstBoss != null ? firstBoss : highestHealthEnemy;
+        return best;
     }
 
     private Enemy FindNearestEnemyToPosition(Vector3 position)
@@ -2292,6 +2309,8 @@ public sealed class TriunviratoGame : MonoBehaviour
         StateRevision++;
         if (heroRangeIndicators[(int)army] != null)
             heroRangeIndicators[(int)army].enabled = visible;
+        if (heroImpactIndicators[(int)army] != null)
+            heroImpactIndicators[(int)army].enabled = visible && GetHeroSplashRadius(army) > 0f;
         return true;
     }
 
@@ -2313,12 +2332,24 @@ public sealed class TriunviratoGame : MonoBehaviour
             line.useWorldSpace = true;
             line.loop = true;
             line.positionCount = 64;
-            line.startWidth = line.endWidth = 0.032f;
+            line.startWidth = line.endWidth = 0.025f;
             line.startColor = line.endColor = tint;
             line.sharedMaterial = heroRangeIndicatorMaterial;
             line.sortingOrder = 28;
             line.enabled = false;
             heroRangeIndicators[(int)army] = line;
+
+            GameObject impactView = new GameObject("Área de impacto - " + army);
+            LineRenderer impactLine = impactView.AddComponent<LineRenderer>();
+            impactLine.useWorldSpace = true;
+            impactLine.loop = true;
+            impactLine.positionCount = 64;
+            impactLine.startWidth = impactLine.endWidth = 0.02f;
+            impactLine.startColor = impactLine.endColor = tint;
+            impactLine.sharedMaterial = heroRangeIndicatorMaterial;
+            impactLine.sortingOrder = 29;
+            impactLine.enabled = false;
+            heroImpactIndicators[(int)army] = impactLine;
         }
     }
 
@@ -2333,22 +2364,26 @@ public sealed class TriunviratoGame : MonoBehaviour
 
     private void UpdateHeroRangeIndicators()
     {
-        if (defenders == null || heroRangeIndicators == null) return;
+        if (defenders == null || heroRangeIndicators == null || heroImpactIndicators == null) return;
         const int pointCount = 64;
         for (int i = 0; i < heroRangeIndicators.Length; i++)
         {
             LineRenderer line = heroRangeIndicators[i];
+            LineRenderer impactLine = heroImpactIndicators[i];
             Defender defender = defenders[i];
             bool visible = heroRangePreviewVisible[i] && defender != null && defender.View != null;
-            if (line == null) continue;
-            line.enabled = visible;
+            if (line != null) line.enabled = visible;
+            float impactRadius = GetHeroSplashRadius((ArmyType)i);
+            if (impactLine != null) impactLine.enabled = visible && impactRadius > 0f;
             if (!visible) continue;
-            Vector3 center = defender.View.transform.position;
+            Vector3 center = defender.AttackSpawn != null ? defender.AttackSpawn.position : defender.View.transform.position;
             float radius = GetHeroRange((ArmyType)i);
             for (int point = 0; point < pointCount; point++)
             {
                 float angle = point * Mathf.PI * 2f / pointCount;
-                line.SetPosition(point, center + new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0f));
+                Vector3 direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+                if (line != null) line.SetPosition(point, center + direction * radius);
+                if (impactLine != null && impactRadius > 0f) impactLine.SetPosition(point, center + direction * impactRadius);
             }
         }
     }
@@ -2423,12 +2458,12 @@ public sealed class TriunviratoGame : MonoBehaviour
         };
         morningMap = mapRenderers[1];
         sunsetMap = mapRenderers[2];
+        nightMap = mapRenderers[3];
         if (mapMotionMaterial != null)
         {
             foreach (SpriteRenderer renderer in mapRenderers)
                 if (renderer != null) renderer.sharedMaterial = mapMotionMaterial;
         }
-        nightMap = mapRenderers[3];
     }
 
     private void ResetMapLayers()
@@ -2979,6 +3014,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         if (appliedDamage <= 0f)
             return;
         damageDealt[(int)army, (int)category] += appliedDamage;
+        if (enemy.IsBoss) damageToBosses[(int)army] += appliedDamage;
         ShowDamage(enemy, appliedDamage, category == DamageCategory.Tower ? Color.yellow : damageColor, army);
         if (enemy.IsDead && !enemy.IsFinalBoss && !enemy.RewardGranted)
         {
@@ -3143,8 +3179,11 @@ public sealed class TriunviratoGame : MonoBehaviour
         if (nightWaveActive) EndNightWave();
 
         for (int army = 0; army < 3; army++)
+        {
+            finalDamageToBosses[army] = damageToBosses[army];
             for (int category = 0; category < 4; category++)
                 finalDamageDealt[army, category] = damageDealt[army, category];
+        }
         RemoveActiveClone();
         ClearKnightAllies();
         ClearWaterProjectiles();
@@ -3172,6 +3211,9 @@ public sealed class TriunviratoGame : MonoBehaviour
         if (heroRangeIndicatorMaterial != null) Destroy(heroRangeIndicatorMaterial);
         if (heroRangeIndicators != null)
             foreach (LineRenderer line in heroRangeIndicators)
+                if (line != null) Destroy(line.gameObject);
+        if (heroImpactIndicators != null)
+            foreach (LineRenderer line in heroImpactIndicators)
                 if (line != null) Destroy(line.gameObject);
         RemoveActiveClone();
         ClearKnightAllies();

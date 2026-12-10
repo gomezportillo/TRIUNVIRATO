@@ -186,6 +186,7 @@
       let connected = false, sessionReady = false, developerMode = false;
       let selectedPanel = '', activeView = 'attacks', stateRevision = -1, requestCounter = 0;
       let objectiveTabAnnounced = false;
+      let objectiveTabArmy = null;
       let previousMatchStatus = null;
       const previousArmyLevels = Object.create(null);
       const pendingRequests = new Map();
@@ -247,9 +248,13 @@
         socket.send(JSON.stringify(message));
       }
       function syncObjectiveTab(open) {
-        if (!sessionReady || !state || developerMode || !selectedPanel || objectiveTabAnnounced === open) return;
+        if (!sessionReady || !state || !selectedPanel) return;
+        if (objectiveTabAnnounced === open && (!open || objectiveTabArmy === selectedPanel)) return;
+        if (objectiveTabAnnounced && objectiveTabArmy && (objectiveTabArmy !== selectedPanel || !open))
+          request({ type: 'setObjectiveTab', army: objectiveTabArmy, open: false });
         objectiveTabAnnounced = open;
-        request({ type: 'setObjectiveTab', army: selectedPanel, open });
+        objectiveTabArmy = open ? selectedPanel : null;
+        if (open) request({ type: 'setObjectiveTab', army: selectedPanel, open: true });
       }
       function feedback(text, success) {
         result.textContent = text || (success ? 'Mejora seleccionada.' : 'No se pudo seleccionar la mejora.');
@@ -326,9 +331,9 @@
         const screen = document.createElement('section'); screen.className = 'final-screen';
         const title = document.createElement('h2'); title.textContent = 'Resumen de la partida';
         const note = document.createElement('p'); note.className = 'muted';
-        note.textContent = 'Daño que redujo la vida de los enemigos; el exceso sobre su vida restante no se cuenta.';
+        note.textContent = 'Daño efectivo; el exceso sobre la vida restante no cuenta. Bosses es un subtotal incluido en las demás categorías y no se suma de nuevo al Total.';
         const table = document.createElement('table'); table.className = 'damage-summary';
-        table.innerHTML = '<thead><tr><th>Ejército</th><th>Héroe</th><th>Torres</th><th>Habilidades</th><th>Total</th></tr></thead>';
+        table.innerHTML = '<thead><tr><th>Ejército</th><th>Héroe</th><th>Torres</th><th>Habilidades</th><th>Bosses</th><th>Total</th></tr></thead>';
         const tableWrap = document.createElement('div'); tableWrap.className = 'damage-summary-wrap'; tableWrap.tabIndex = 0;
         tableWrap.setAttribute('aria-label', 'Resumen de daño; desplázate horizontalmente para ver todas las columnas');
         const body = document.createElement('tbody');
@@ -340,7 +345,8 @@
           ];
           const row = document.createElement('tr');
           const nameCell = document.createElement('th'); nameCell.scope = 'row'; nameCell.textContent = armyLabel(army.army); row.append(nameCell);
-          for (const value of [...values.map(v => damageFormat.format(v)), damageFormat.format(values.reduce((a, b) => a + b, 0))]) {
+          const bossDamage = army.damageToBosses || 0;
+          for (const value of [...values.map(v => damageFormat.format(v)), damageFormat.format(bossDamage), damageFormat.format(values.reduce((a, b) => a + b, 0))]) {
             const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
           }
           body.append(row);
@@ -520,7 +526,9 @@
           panel.append(button);
         }
         const rangeNote = document.createElement('p'); rangeNote.className = 'stat-note';
-        rangeNote.textContent = army.heroRangePreviewVisible ? 'Rango visible en la pantalla del juego.' : 'El círculo solo aparece mientras esta pestaña está abierta.';
+        rangeNote.textContent = army.heroRangePreviewVisible
+          ? `Rango de ataque y área de impacto visibles en el juego (impacto: ${numberFormat.format(army.heroSplashRadius || 0)} unidades).`
+          : `Los círculos de rango e impacto aparecen mientras esta pestaña está abierta (impacto: ${numberFormat.format(army.heroSplashRadius || 0)} unidades).`;
         panel.append(rangeNote);
         return panel;
       }
@@ -549,8 +557,7 @@
         document.getElementById('panel-heading').textContent = developerMode ? `Desarrollador · ${names[selectedPanel]}` : `${army.playerName || names[selectedPanel]} · Nivel ${army.level}`;
         document.getElementById('wave-label').textContent = `Oleada ${state.currentWave || 0}`;
         document.getElementById('dev-tabs').hidden = !developerMode;
-        sectionTabs.querySelector('[data-view="objective"]').hidden = developerMode;
-        if (developerMode && activeView === 'objective') activeView = 'attacks';
+        sectionTabs.querySelector('[data-view="objective"]').hidden = false;
         tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === selectedPanel));
         const xpSummary = document.createElement('p'); xpSummary.className = 'muted';
         xpSummary.textContent = `${army.playerName || names[selectedPanel]} · Nivel ${army.level} · ${numberFormat.format(army.experience)} / ${numberFormat.format(army.experienceNeeded)} XP · Multiplicador ×${numberFormat.format(army.experienceMultiplier)} · Suerte ${numberFormat.format(army.luckChance * 100)} % · Aumento de EXP +${numberFormat.format(army.experienceIncrease * 100)} %`;
