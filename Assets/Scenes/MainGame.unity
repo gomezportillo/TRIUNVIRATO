@@ -1532,6 +1532,7 @@ MonoBehaviour:
   mapFrameBlinkImage: {fileID: 1756577055}
   mainGate: {fileID: 515665399}
   castleTarget: {fileID: 1000000051}
+  mapMotionMaterial: {fileID: 2100000, guid: 39c104eb5a6f499c81ec01e392fbe2d7, type: 2}
   enemyConfig: {fileID: 11400000, guid: b15f0c26e01943f59de2e35d817a0005, type: 2}
   goblinEnemyConfig: {fileID: 11400000, guid: 2d72d9af91bf4559a3a726881f27ab6c, type: 2}
   bossConfig: {fileID: 11400000, guid: d71c57cf79244fdfaa8d372348a69f04, type: 2}

@@ -30,6 +30,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     [SerializeField] private BlinkImage mapFrameBlinkImage;
     [SerializeField] private GameObject mainGate;
     [SerializeField] private Transform castleTarget;
+    [SerializeField] private Material mapMotionMaterial;
     [SerializeField] private EnemyConfig enemyConfig;
     [SerializeField] private EnemyConfig goblinEnemyConfig;
     [SerializeField] private EnemyConfig bossConfig;
@@ -2422,6 +2423,11 @@ public sealed class TriunviratoGame : MonoBehaviour
         };
         morningMap = mapRenderers[1];
         sunsetMap = mapRenderers[2];
+        if (mapMotionMaterial != null)
+        {
+            foreach (SpriteRenderer renderer in mapRenderers)
+                if (renderer != null) renderer.sharedMaterial = mapMotionMaterial;
+        }
         nightMap = mapRenderers[3];
     }
 
