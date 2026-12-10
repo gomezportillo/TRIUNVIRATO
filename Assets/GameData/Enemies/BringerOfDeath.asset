@@ -19,7 +19,7 @@ MonoBehaviour:
   additionalHealthPerWave: 30
   healthGrowthPerWave: 0.03
   movementSpeed: 0.25
-  slowPercentage: 70
+  slowPercentage: 65
   slowDuration: 0.2
   speedGrowthPerWave: 0.02
   maximumSpeedMultiplier: 2

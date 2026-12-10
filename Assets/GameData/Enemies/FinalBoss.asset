@@ -15,16 +15,16 @@ MonoBehaviour:
   id: final-boss
   displayName: Boss Final
   prefab: {fileID: 3421000000000000001, guid: 8310804ef61b0df4f8b6bd960d466f28, type: 3}
-  maximumHealth: 1200
+  maximumHealth: 6000
   additionalHealthPerWave: 0
   healthGrowthPerWave: 0
-  movementSpeed: 0.3
-  slowPercentage: 60
-  slowDuration: 0.2
+  movementSpeed: 0.35
+  slowPercentage: 50
+  slowDuration: 0.15
   speedGrowthPerWave: 0
   maximumSpeedMultiplier: 1
-  castleDamagePerAttack: 25
-  castleAttackInterval: 3
+  castleDamagePerAttack: 20
+  castleAttackInterval: 2.5
   initialIdleDuration: 0
   visualScale: 0.3
   idleAnimationState: FinalBoss_Walk
