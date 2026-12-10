@@ -3,6 +3,7 @@ using System.Collections;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 /// <summary>Runs the first playable TRIUNVIRATO prototype using scene-authored objects.</summary>
 public sealed class TriunviratoGame : MonoBehaviour
@@ -46,6 +47,9 @@ public sealed class TriunviratoGame : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float nightStartVolume = 0.7f;
     [SerializeField, Min(0f)] private float nightFadeInDuration = 2f;
     [SerializeField, Min(0f)] private float nightFadeOutDuration = 2f;
+    [Header("Flares de mapa")]
+    [SerializeField, Min(0.01f)] private float flareFadeDuration = 0.75f;
+    [SerializeField, Min(0.01f)] private float redSunFlareMoveDuration = 30f;
     [SerializeField] private Font damageFont;
     [SerializeField] private UpgradeCatalog upgradeCatalog;
     [Header("Hero Special Abilities")]
@@ -86,6 +90,24 @@ public sealed class TriunviratoGame : MonoBehaviour
     private SpriteRenderer morningMap;
     private SpriteRenderer sunsetMap;
     private SpriteRenderer nightMap;
+    private GameObject sunFlare;
+    private GameObject moonFlare;
+    private GameObject redSunFlare;
+    private LensFlareComponentSRP sunFlareComponent;
+    private LensFlareComponentSRP moonFlareComponent;
+    private LensFlareComponentSRP redSunFlareComponent;
+    private float sunFlareBaseIntensity;
+    private float moonFlareBaseIntensity;
+    private float redSunFlareBaseIntensity;
+    private Vector3 sunFlareInitialPosition;
+    private Vector3 redSunFlareInitialPosition;
+    private float sunFlareMoveElapsed;
+    private float sunFlareMoveDuration;
+    private float sunFlareMoveStartY;
+    private float sunFlareMoveEndY;
+    private bool sunFlareMoving;
+    private float redSunFlareMoveElapsed;
+    private bool redSunFlareMoving;
     private float mapFrameAnimationSpeed = 1f;
     private bool paused;
     private bool finished;
@@ -323,6 +345,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     private void Start()
     {
         CacheMapRenderers();
+        CacheFlares();
         if (mainGate == null) mainGate = GameObject.Find("Main_gate");
         if (mainGate != null) mainGate.SetActive(false);
         ResetMapLayers();
@@ -365,6 +388,9 @@ public sealed class TriunviratoGame : MonoBehaviour
 
     private void Update()
     {
+        UpdateFlares();
+        UpdateSunFlareMovement();
+        UpdateRedSunFlareMovement();
         if (!finalBossIntroLock)
         {
             UpdateGameCameraViewport();
@@ -1164,6 +1190,7 @@ public sealed class TriunviratoGame : MonoBehaviour
             remainingToSpawn = 0;
             waveInProgress = true;
             finalBossIntroLock = true;
+            BeginRedSunFlareMovement();
             TransitionToMap(finalBossMap);
             finalBossIntroCoroutine = StartCoroutine(BeginFinalBossAfterTransition());
             StateRevision++;
@@ -2480,6 +2507,126 @@ public sealed class TriunviratoGame : MonoBehaviour
         }
     }
 
+    private void CacheFlares()
+    {
+        sunFlare = FindSceneObjectIncludingInactive("SunFlare");
+        moonFlare = FindSceneObjectIncludingInactive("MoonFlare");
+        sunFlareComponent = sunFlare != null ? sunFlare.GetComponent<LensFlareComponentSRP>() : null;
+        moonFlareComponent = moonFlare != null ? moonFlare.GetComponent<LensFlareComponentSRP>() : null;
+
+        if (sunFlareComponent != null)
+        {
+            sunFlareBaseIntensity = sunFlareComponent.intensity;
+            sunFlareInitialPosition = sunFlare.transform.position;
+            sunFlareComponent.intensity = 0f;
+            sunFlare.SetActive(false);
+        }
+        if (moonFlareComponent != null)
+        {
+            moonFlareBaseIntensity = moonFlareComponent.intensity;
+            moonFlareComponent.intensity = 0f;
+            moonFlare.SetActive(false);
+        }
+        redSunFlare = FindSceneObjectIncludingInactive("RedSunFlare");
+        redSunFlareComponent = redSunFlare != null ? redSunFlare.GetComponent<LensFlareComponentSRP>() : null;
+        if (redSunFlareComponent != null)
+        {
+            redSunFlareBaseIntensity = redSunFlareComponent.intensity;
+            redSunFlareInitialPosition = redSunFlare.transform.position;
+            redSunFlareComponent.intensity = 0f;
+            redSunFlare.SetActive(false);
+        }
+    }
+
+    private static GameObject FindSceneObjectIncludingInactive(string objectName)
+    {
+        Transform[] sceneTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Transform sceneTransform in sceneTransforms)
+            if (sceneTransform.name == objectName) return sceneTransform.gameObject;
+        return null;
+    }
+
+    private void UpdateFlares()
+    {
+        float sunnyMapAlpha = Mathf.Max(morningMap != null ? morningMap.color.a : 0f, sunsetMap != null ? sunsetMap.color.a : 0f);
+        float nightAlpha = nightMap != null ? nightMap.color.a : 0f;
+        float finalBossAlpha = finalBossMap != null ? finalBossMap.color.a : 0f;
+        UpdateFlare(sunFlare, sunFlareComponent, sunFlareBaseIntensity, sunFlareBaseIntensity * sunnyMapAlpha);
+        UpdateFlare(moonFlare, moonFlareComponent, moonFlareBaseIntensity, moonFlareBaseIntensity * nightAlpha);
+        UpdateFlare(redSunFlare, redSunFlareComponent, redSunFlareBaseIntensity, redSunFlareBaseIntensity * finalBossAlpha);
+    }
+
+    private void UpdateFlare(GameObject flareObject, LensFlareComponentSRP flare, float baseIntensity, float targetIntensity)
+    {
+        if (flareObject == null || flare == null) return;
+        targetIntensity = Mathf.Max(0f, targetIntensity);
+        if (targetIntensity > 0f && !flareObject.activeSelf) flareObject.SetActive(true);
+
+        float fadeSpeed = Mathf.Max(1f, baseIntensity) / Mathf.Max(0.01f, flareFadeDuration);
+        flare.intensity = Mathf.MoveTowards(flare.intensity, targetIntensity, fadeSpeed * Time.deltaTime);
+
+        if (targetIntensity <= 0.001f && flare.intensity <= 0.001f)
+        {
+            flare.intensity = 0f;
+            if (flareObject.activeSelf) flareObject.SetActive(false);
+        }
+    }
+
+    private void BeginSunFlareMovement(SpriteRenderer targetMap)
+    {
+        if (sunFlare == null || sunFlareComponent == null) return;
+        if (targetMap == sunsetMap)
+        {
+            sunFlareMoveStartY = sunFlareInitialPosition.y + 0.5f;
+            sunFlareMoveEndY = sunFlareInitialPosition.y - 0.5f;
+        }
+        else if (targetMap == morningMap)
+        {
+            sunFlareMoveStartY = sunFlareInitialPosition.y - 0.5f;
+            sunFlareMoveEndY = sunFlareInitialPosition.y + 0.5f;
+        }
+        else return;
+
+        Vector3 position = sunFlare.transform.position;
+        position.y = sunFlareMoveStartY;
+        sunFlare.transform.position = position;
+        sunFlareMoveElapsed = 0f;
+        sunFlareMoveDuration = Mathf.Max(0.01f, remainingToSpawn * GetEnemySpawnInterval());
+        sunFlareMoving = true;
+    }
+
+    private void UpdateSunFlareMovement()
+    {
+        if (!sunFlareMoving || sunFlare == null || paused) return;
+        sunFlareMoveElapsed += Time.deltaTime;
+        float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(sunFlareMoveElapsed / sunFlareMoveDuration));
+        Vector3 position = sunFlare.transform.position;
+        position.y = Mathf.Lerp(sunFlareMoveStartY, sunFlareMoveEndY, t);
+        sunFlare.transform.position = position;
+        if (sunFlareMoveElapsed >= sunFlareMoveDuration) sunFlareMoving = false;
+    }
+
+    private void BeginRedSunFlareMovement()
+    {
+        if (redSunFlare == null || redSunFlareComponent == null) return;
+        Vector3 position = redSunFlareInitialPosition;
+        position.y -= 0.5f;
+        redSunFlare.transform.position = position;
+        redSunFlareMoveElapsed = 0f;
+        redSunFlareMoving = true;
+    }
+
+    private void UpdateRedSunFlareMovement()
+    {
+        if (!redSunFlareMoving || redSunFlare == null || paused) return;
+        redSunFlareMoveElapsed += Time.deltaTime;
+        float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(redSunFlareMoveElapsed / Mathf.Max(0.01f, redSunFlareMoveDuration)));
+        Vector3 position = redSunFlare.transform.position;
+        position.y = Mathf.Lerp(redSunFlareInitialPosition.y - 0.5f, redSunFlareInitialPosition.y + 0.5f, t);
+        redSunFlare.transform.position = position;
+        if (redSunFlareMoveElapsed >= redSunFlareMoveDuration) redSunFlareMoving = false;
+    }
+
     private void ResetMapLayers()
     {
         if (mapRenderers == null) return;
@@ -2490,6 +2637,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     private void TransitionToMap(SpriteRenderer target)
     {
         if (target == null || mapRenderers == null) return;
+        BeginSunFlareMovement(target);
         if (nightFadeCoroutine != null) StopCoroutine(nightFadeCoroutine);
         nightFadeCoroutine = StartCoroutine(FadeToMap(target));
     }
