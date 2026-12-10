@@ -1,15 +1,15 @@
 fileFormatVersion: 2
-guid: 50d04294b399786489f6f3444b3bfc2f
+guid: d4c6f7573962ecd47ac356e463163d98
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1885817510584220666
-    second: Canine_Gray_Run_0
+      213: 1341729451192203407
+    second: Canine_Brown_Hit_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 0
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -42,7 +42,7 @@ TextureImporter:
     mipBias: 0
     wrapU: 1
     wrapV: 1
-    wrapW: 0
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
@@ -55,7 +55,7 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 1
+  alphaIsTransparency: 0
   spriteTessellationMethod: 0
   spriteTessellationDetail: -1
   spriteGeometrySubdivision: -1
@@ -115,11 +115,11 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Canine_Gray_Run_0
+      name: Canine_Brown_Hit_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 32
+        y: 0
         width: 48
         height: 32
       alignment: 7
@@ -130,18 +130,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6048a6237fa34d5e0800000000000000
-      internalID: -1885817510584220666
+      spriteID: f88bdfab3d7ce9210800000000000000
+      internalID: 1341729451192203407
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Run_1
+      name: Canine_Brown_Hit_1
       rect:
         serializedVersion: 2
         x: 48
-        y: 32
+        y: 0
         width: 48
         height: 32
       alignment: 7
@@ -152,18 +152,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fb60b847cdf540b48a191c8ec43cfa09
-      internalID: 503868483
+      spriteID: 2d395b1625232e64691087086cec1656
+      internalID: -954356112
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Run_2
+      name: Canine_Brown_Hit_2
       rect:
         serializedVersion: 2
         x: 96
-        y: 32
+        y: 0
         width: 48
         height: 32
       alignment: 7
@@ -174,39 +174,17 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4300d69a96965674c9c38c47bfb56515
-      internalID: -726081398
+      spriteID: 7ef08b2822b253445829a802a0f62857
+      internalID: 675144266
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Run_3
+      name: Canine_Brown_Hit_3
       rect:
         serializedVersion: 2
         x: 144
-        y: 32
-        width: 48
-        height: 32
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 463bb761c1610e34ab4c6e63e67af8b8
-      internalID: -102711612
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Canine_Gray_Run_4
-      rect:
-        serializedVersion: 2
-        x: 0
         y: 0
         width: 48
         height: 32
@@ -218,30 +196,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 758601728f44044459eabe64947913d2
-      internalID: 81415219
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Canine_Gray_Run_5
-      rect:
-        serializedVersion: 2
-        x: 48
-        y: 0
-        width: 48
-        height: 32
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cf50a7feaa5fb034fbeaf6b824813bf9
-      internalID: -1362479457
+      spriteID: 21a5e5cf6bab999418127b662a6c168a
+      internalID: 1208335211
       vertices: []
       indices: 
       edges: []
@@ -250,7 +206,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 60dadbc28d4099c4abb90be83e6c80b7
+    spriteID: c6e5fc43145b78948a6807dfae6e4cc2
     internalID: 0
     vertices: []
     indices: 
@@ -260,14 +216,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":2.0},"gridSpriteSize":{"x":48.0,"y":32.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":1.0},"gridSpriteSize":{"x":48.0,"y":32.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Canine_Gray_Run_0: -1885817510584220666
-      Canine_Gray_Run_1: 503868483
-      Canine_Gray_Run_2: -726081398
-      Canine_Gray_Run_3: -102711612
-      Canine_Gray_Run_4: 81415219
-      Canine_Gray_Run_5: -1362479457
+      Canine_Brown_Hit_0: 1341729451192203407
+      Canine_Brown_Hit_1: -954356112
+      Canine_Brown_Hit_2: 675144266
+      Canine_Brown_Hit_3: 1208335211
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

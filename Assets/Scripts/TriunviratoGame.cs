@@ -31,6 +31,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     [SerializeField] private GameObject mainGate;
     [SerializeField] private Transform castleTarget;
     [SerializeField] private Material mapMotionMaterial;
+    [SerializeField] private AnimatorOverrideController[] wolfColorControllers;
     [SerializeField] private EnemyConfig enemyConfig;
     [SerializeField] private EnemyConfig goblinEnemyConfig;
     [SerializeField] private EnemyConfig bossConfig;
@@ -2418,10 +2419,23 @@ public sealed class TriunviratoGame : MonoBehaviour
         Enemy enemy = Instantiate(selectedConfig.Prefab, spawnPosition, Quaternion.identity);
         enemy.name = selectedConfig.DisplayName;
         enemy.transform.localScale = Vector3.one * selectedConfig.VisualScale;
-        enemy.Initialize(selectedConfig, this, wave, isBoss);
+        enemy.Initialize(selectedConfig, this, wave, isBoss, SelectWolfColorController(selectedConfig));
         enemies.Add(enemy);
         // Refresh client-side ability availability when enemies first enter the map.
         StateRevision++;
+    }
+
+    private RuntimeAnimatorController SelectWolfColorController(EnemyConfig config)
+    {
+        if (config == null || config.Id != "enemy-wolf") return null;
+
+        // Gray uses the prefab's original controller; the other three colors are overrides.
+        int color = UnityEngine.Random.Range(0, 4);
+        if (color == 0) return null;
+        int overrideIndex = color - 1;
+        return wolfColorControllers != null && overrideIndex < wolfColorControllers.Length
+            ? wolfColorControllers[overrideIndex]
+            : null;
     }
 
     private void BeginNightWave()

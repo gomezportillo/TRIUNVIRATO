@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 254acfe1916b3554794aaf98f903643e
+guid: 3a36107a4e808de40a0a13a06f5afc4b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5310287267623455123
-    second: Canine_Gray_Idle_0
+      213: 1581296986342731018
+    second: Canine_Black_Attack_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -42,7 +42,7 @@ TextureImporter:
     mipBias: 0
     wrapU: 1
     wrapV: 1
-    wrapW: 0
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
@@ -115,7 +115,95 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Canine_Gray_Idle_0
+      name: Canine_Black_Attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 32
+        width: 48
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0daa532b35e1f510800000000000000
+      internalID: 1581296986342731018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Canine_Black_Attack_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 32
+        width: 48
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 264a06333675c01499e7d29558767d03
+      internalID: -825993303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Canine_Black_Attack_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 32
+        width: 48
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51b246fe0312f02419c02c3829b26006
+      internalID: 1018179486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Canine_Black_Attack_3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 32
+        width: 48
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c4ce263084d69e49977974b2d7804d1
+      internalID: -454429609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Canine_Black_Attack_4
       rect:
         serializedVersion: 2
         x: 0
@@ -128,16 +216,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 399c9f1822ee1b940800000000000000
-      internalID: 5310287267623455123
+      spriteID: b816c2fb939bfd149a69af03ef7fcf20
+      internalID: -674497323
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Idle_1
+      name: Canine_Black_Attack_5
       rect:
         serializedVersion: 2
         x: 48
@@ -152,14 +240,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f9d6eadb12e11ae46a6f1bd919b99b01
-      internalID: -1448571347
+      spriteID: 3e85e35eff21d704e97ff8e6e9200ba2
+      internalID: -705611568
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Idle_2
+      name: Canine_Black_Attack_6
       rect:
         serializedVersion: 2
         x: 96
@@ -174,30 +262,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f8581c3e6519afb4db28d7ec8f1988de
-      internalID: -512457916
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Canine_Gray_Idle_3
-      rect:
-        serializedVersion: 2
-        x: 144
-        y: 0
-        width: 48
-        height: 32
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7a6eec6023dca7e4b9f5f0b657aa7460
-      internalID: -466984925
+      spriteID: 31b3a12d7d7256345a4d5db88cd42900
+      internalID: -1990698871
       vertices: []
       indices: 
       edges: []
@@ -206,7 +272,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: c3fefd6702c925a4db6de1cb12839e9c
+    spriteID: 4cbb25c38c9910941aa484fbfeedd784
     internalID: 0
     vertices: []
     indices: 
@@ -216,12 +282,15 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":1.0},"gridSpriteSize":{"x":48.0,"y":32.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":2.0},"gridSpriteSize":{"x":48.0,"y":32.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Canine_Gray_Idle_0: 5310287267623455123
-      Canine_Gray_Idle_1: -1448571347
-      Canine_Gray_Idle_2: -512457916
-      Canine_Gray_Idle_3: -466984925
+      Canine_Black_Attack_0: 1581296986342731018
+      Canine_Black_Attack_1: -825993303
+      Canine_Black_Attack_2: 1018179486
+      Canine_Black_Attack_3: -454429609
+      Canine_Black_Attack_4: -674497323
+      Canine_Black_Attack_5: -705611568
+      Canine_Black_Attack_6: -1990698871
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

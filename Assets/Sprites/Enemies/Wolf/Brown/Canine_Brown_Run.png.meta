@@ -1,15 +1,15 @@
 fileFormatVersion: 2
-guid: ee2271bf7fc6bbe4c85dbb39ca09e080
+guid: bb4cda69167a79644bd5c17b01d24c52
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8797443091481587947
-    second: Canine_Gray_Death_0
+      213: -4547891585862845341
+    second: Canine_Brown_Run_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 0
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -42,7 +42,7 @@ TextureImporter:
     mipBias: 0
     wrapU: 1
     wrapV: 1
-    wrapW: 0
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
@@ -55,7 +55,7 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 1
+  alphaIsTransparency: 0
   spriteTessellationMethod: 0
   spriteTessellationDetail: -1
   spriteGeometrySubdivision: -1
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Canine_Gray_Death_0
+      name: Canine_Brown_Run_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,14 +130,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 51f86808e1439e580800000000000000
-      internalID: -8797443091481587947
+      spriteID: 36c38abc2b4a2e0c0800000000000000
+      internalID: -4547891585862845341
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Death_1
+      name: Canine_Brown_Run_1
       rect:
         serializedVersion: 2
         x: 48
@@ -152,14 +152,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 49b6f4e94efafcb47894978af38bd38a
-      internalID: -904836732
+      spriteID: 027a06358aa460448ad370f865823b87
+      internalID: -371774314
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Death_2
+      name: Canine_Brown_Run_2
       rect:
         serializedVersion: 2
         x: 96
@@ -174,14 +174,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cf0fcb6c1bfacdb43b5129b1db283528
-      internalID: -1594025505
+      spriteID: 3c2b27dfb1d697d4e875f82e963ad895
+      internalID: -260007501
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Death_3
+      name: Canine_Brown_Run_3
       rect:
         serializedVersion: 2
         x: 144
@@ -196,14 +196,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dbd542f6366eb394fb1828836c28c01d
-      internalID: -1038558097
+      spriteID: bfc1c4ece6578864bb7a01f4f263fc9d
+      internalID: -1494290751
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Death_4
+      name: Canine_Brown_Run_4
       rect:
         serializedVersion: 2
         x: 0
@@ -218,14 +218,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f664f791883261e4d87e20c2715102f8
-      internalID: 412845357
+      spriteID: 9cf05e7288f118343823595440b93598
+      internalID: 1207470678
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Death_5
+      name: Canine_Brown_Run_5
       rect:
         serializedVersion: 2
         x: 48
@@ -240,52 +240,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1432e69bf054ff942b4dccf1868eba13
-      internalID: 155309856
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Canine_Gray_Death_6
-      rect:
-        serializedVersion: 2
-        x: 96
-        y: 0
-        width: 48
-        height: 32
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4340ec474900c5d4db87ac31f3da42a8
-      internalID: 723232470
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Canine_Gray_Death_7
-      rect:
-        serializedVersion: 2
-        x: 144
-        y: 0
-        width: 48
-        height: 32
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 94d3667f2a72ea54592dffa26192eb97
-      internalID: -1864385872
+      spriteID: 7dc8b411a6f02e34d9e28e27012d27d2
+      internalID: 489715648
       vertices: []
       indices: 
       edges: []
@@ -294,7 +250,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 8c6e3db42e3ec0448baf9d3653a12240
+    spriteID: 53221e25bf20d2846ad91a3986dbbe47
     internalID: 0
     vertices: []
     indices: 
@@ -306,14 +262,12 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":2.0},"gridSpriteSize":{"x":48.0,"y":32.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Canine_Gray_Death_0: -8797443091481587947
-      Canine_Gray_Death_1: -904836732
-      Canine_Gray_Death_2: -1594025505
-      Canine_Gray_Death_3: -1038558097
-      Canine_Gray_Death_4: 412845357
-      Canine_Gray_Death_5: 155309856
-      Canine_Gray_Death_6: 723232470
-      Canine_Gray_Death_7: -1864385872
+      Canine_Brown_Run_0: -4547891585862845341
+      Canine_Brown_Run_1: -371774314
+      Canine_Brown_Run_2: -260007501
+      Canine_Brown_Run_3: -1494290751
+      Canine_Brown_Run_4: 1207470678
+      Canine_Brown_Run_5: 489715648
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

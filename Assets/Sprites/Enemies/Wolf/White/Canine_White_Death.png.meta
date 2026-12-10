@@ -1,15 +1,15 @@
 fileFormatVersion: 2
-guid: 7493fc6345bfcef4ca1e85e043f7a1dc
+guid: 4a4a72acaecbd434ba01f28df1eb1e9f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8139136740699130135
-    second: Canine_Gray_Attack_0
+      213: -516983389024746453
+    second: Canine_White_Death_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 0
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -42,7 +42,7 @@ TextureImporter:
     mipBias: 0
     wrapU: 1
     wrapV: 1
-    wrapW: 0
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
@@ -55,7 +55,7 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 1
+  alphaIsTransparency: 0
   spriteTessellationMethod: 0
   spriteTessellationDetail: -1
   spriteGeometrySubdivision: -1
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Canine_Gray_Attack_0
+      name: Canine_White_Death_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,14 +130,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 719c3bf1eb504f070800000000000000
-      internalID: 8139136740699130135
+      spriteID: b240766c85e43d8f0800000000000000
+      internalID: -516983389024746453
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Attack_1
+      name: Canine_White_Death_1
       rect:
         serializedVersion: 2
         x: 48
@@ -152,14 +152,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 11feff1216b1cce4696ed73d75f5fd58
-      internalID: -1586829179
+      spriteID: 43d6c0ce7b7d18b4e9a2597eb7b1f4b9
+      internalID: -906947282
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Attack_2
+      name: Canine_White_Death_2
       rect:
         serializedVersion: 2
         x: 96
@@ -174,14 +174,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8c512a19f70853b4cb6a9bae6ba2b28a
-      internalID: 1695501149
+      spriteID: 4d169020482baa047be2268996a4b994
+      internalID: 199361890
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Attack_3
+      name: Canine_White_Death_3
       rect:
         serializedVersion: 2
         x: 144
@@ -196,14 +196,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 89f45140be462734dac2019d59bc8af0
-      internalID: 2044573127
+      spriteID: 87eda10a51d4f7f4bb43c34d8dc56621
+      internalID: -534033486
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Attack_4
+      name: Canine_White_Death_4
       rect:
         serializedVersion: 2
         x: 0
@@ -218,14 +218,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b7bfe06ea0cc8bc43af90b48968b899c
-      internalID: -313350781
+      spriteID: 17e13507f96127e479d03380c9c9a7fa
+      internalID: 353965013
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Attack_5
+      name: Canine_White_Death_5
       rect:
         serializedVersion: 2
         x: 48
@@ -240,14 +240,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 23783c36fe13d4c40a001cec094cd787
-      internalID: 496118301
+      spriteID: a888106dd63ed81468002d935740bbf3
+      internalID: 797451412
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Canine_Gray_Attack_6
+      name: Canine_White_Death_6
       rect:
         serializedVersion: 2
         x: 96
@@ -262,8 +262,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bcac39c87a59f064881a99e559b974d7
-      internalID: -1579053227
+      spriteID: d42d3712084bfbc42aee5e9ff0512081
+      internalID: -822077948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Canine_White_Death_7
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 48
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4be7a6d3349ada4aa95d016b826ca0d
+      internalID: 1586736766
       vertices: []
       indices: 
       edges: []
@@ -272,7 +294,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: ca43f2fead278fb4487b028cd812b6ed
+    spriteID: 11521e50dc367574b86b6d1f5852ed62
     internalID: 0
     vertices: []
     indices: 
@@ -284,13 +306,14 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":2.0},"gridSpriteSize":{"x":48.0,"y":32.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Canine_Gray_Attack_0: 8139136740699130135
-      Canine_Gray_Attack_1: -1586829179
-      Canine_Gray_Attack_2: 1695501149
-      Canine_Gray_Attack_3: 2044573127
-      Canine_Gray_Attack_4: -313350781
-      Canine_Gray_Attack_5: 496118301
-      Canine_Gray_Attack_6: -1579053227
+      Canine_White_Death_0: -516983389024746453
+      Canine_White_Death_1: -906947282
+      Canine_White_Death_2: 199361890
+      Canine_White_Death_3: -534033486
+      Canine_White_Death_4: 353965013
+      Canine_White_Death_5: 797451412
+      Canine_White_Death_6: -822077948
+      Canine_White_Death_7: 1586736766
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

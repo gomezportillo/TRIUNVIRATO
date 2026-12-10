@@ -71,7 +71,7 @@ public class Enemy : MonoBehaviour
         animator.speed = IsRooted ? 0f : GetEffectiveAnimationSpeed();
     }
 
-    internal void Initialize(EnemyConfig enemyConfig, TriunviratoGame owner, int wave, bool boss)
+    internal void Initialize(EnemyConfig enemyConfig, TriunviratoGame owner, int wave, bool boss, RuntimeAnimatorController animatorControllerOverride = null)
     {
         config = enemyConfig;
         game = owner;
@@ -96,6 +96,7 @@ public class Enemy : MonoBehaviour
         DeathState = Animator.StringToHash(config.DeathAnimationState);
         AttackState = Animator.StringToHash(config.AttackAnimationState);
         animator = GetComponent<Animator>();
+        if (animatorControllerOverride != null) animator.runtimeAnimatorController = animatorControllerOverride;
         actorRenderer = GetComponentInChildren<SpriteRenderer>();
         actorPropertyBlock = new MaterialPropertyBlock();
         SetDamageFlash(false);
