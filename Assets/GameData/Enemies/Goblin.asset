@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy-goblin
   displayName: Goblin
   prefab: {fileID: 6218873479609355913, guid: 21d08e1503755a74ca8f7761a31eee22, type: 3}
-  maximumHealth: 20
+  maximumHealth: 18
   additionalHealthPerWave: 5
   healthGrowthPerWave: 0.05
   movementSpeed: 0.5

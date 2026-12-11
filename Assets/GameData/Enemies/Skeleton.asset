@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy-skeleton
   displayName: Skeleton
   prefab: {fileID: 1005, guid: b15f0c26e01943f59de2e35d817a0004, type: 3}
-  maximumHealth: 25
+  maximumHealth: 22
   additionalHealthPerWave: 7
   healthGrowthPerWave: 0.05
   movementSpeed: 0.4

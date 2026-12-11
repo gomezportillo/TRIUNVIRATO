@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy-wolf
   displayName: Wolf
   prefab: {fileID: 8800000000000000011, guid: 3f49d6bc1e2bbd4408ca895f43844163, type: 3}
-  maximumHealth: 38
-  additionalHealthPerWave: 7
+  maximumHealth: 35
+  additionalHealthPerWave: 6
   healthGrowthPerWave: 0.05
   movementSpeed: 0.5
   slowPercentage: 75

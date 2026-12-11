@@ -32,10 +32,16 @@ public sealed class TriunviratoGame : MonoBehaviour
     [SerializeField] private Transform knightSpawn;
     [SerializeField] private GameObject mainGate;
     [SerializeField] private Transform castleTarget;
+    [SerializeField] private Transform castleTargetFlyingEnemy;
     [SerializeField] private Material mapMotionMaterial;
     [SerializeField] private AnimatorOverrideController[] wolfColorControllers;
     [SerializeField] private EnemyConfig enemyConfig;
     [SerializeField] private EnemyConfig goblinEnemyConfig;
+    [SerializeField] private EnemyConfig batEnemyConfig;
+    [SerializeField] private EnemyConfig flyingEyeEnemyConfig;
+    [SerializeField] private EnemyConfig crowEnemyConfig;
+    [SerializeField, Min(1)] private int flyingEnemyStartWave = 6;
+    [SerializeField, Range(0f, 1f)] private float flyingEnemyChance = 1f / 3f;
     [SerializeField] private EnemyConfig bossConfig;
     [SerializeField] private EnemyConfig finalBossConfig;
     [SerializeField, Min(0f)] private float finalBossSpawnDelay = 3f;
@@ -374,7 +380,8 @@ public sealed class TriunviratoGame : MonoBehaviour
             enemySpawner == null || castleTarget == null || enemyConfig == null || bossConfig == null ||
             goblinEnemyConfig == null || goblinEnemyConfig.Prefab == null || finalBossConfig == null || finalBossConfig.Prefab == null || finalBossMap == null ||
             enemyConfig.Prefab == null || bossConfig.Prefab == null || damageFont == null ||
-            nightEnemyConfig == null || nightEnemyConfig.Prefab == null || nightBossConfig == null || nightBossConfig.Prefab == null)
+            nightEnemyConfig == null || nightEnemyConfig.Prefab == null || crowEnemyConfig == null || crowEnemyConfig.Prefab == null ||
+            nightBossConfig == null || nightBossConfig.Prefab == null)
         {
             Debug.LogError("Asigna los héroes, EnemyConfig, Goblin EnemyConfig, BossConfig, FinalBossConfig, configuraciones nocturnas, referencias de escena, EnemySpawner, CastleTarget y la fuente en el Inspector.", this);
             enabled = false;
@@ -1938,7 +1945,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         float nearestDistanceSquared = float.PositiveInfinity;
         foreach (Enemy enemy in enemies)
         {
-            if (enemy == null || enemy.IsDead)
+            if (enemy == null || enemy.IsDead || enemy.IsFlying)
                 continue;
             float distanceSquared = ((Vector2)enemy.AimPosition - (Vector2)position).sqrMagnitude;
             if (distanceSquared < nearestDistanceSquared)
@@ -2129,7 +2136,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         float radius = ability != null ? Mathf.Max(0f, ability.Radius) : 0f;
         foreach (Enemy enemy in enemies)
         {
-            if (enemy == null || enemy.IsDead || Vector2.Distance(position, enemy.transform.position) > radius)
+            if (enemy == null || enemy.IsDead || !IsWithinAbilityRadius(enemy, position, radius))
                 continue;
             ApplyDamage(enemy, damage, aireConfig != null ? aireConfig.ProjectileColor : Color.red,
                 ArmyType.Aire, DamageCategory.SpecialAbility);
@@ -2431,10 +2438,19 @@ public sealed class TriunviratoGame : MonoBehaviour
         EnemyConfig selectedConfig;
         if (isBoss)
             selectedConfig = nightWaveActive ? nightBossConfig : bossConfig;
+        else if (wave >= flyingEnemyStartWave &&
+                 UnityEngine.Random.value < flyingEnemyChance)
+            selectedConfig = nightWaveActive
+                ? crowEnemyConfig
+                : UnityEngine.Random.value < 0.5f ? batEnemyConfig : flyingEyeEnemyConfig;
         else if (nightWaveActive)
             selectedConfig = nightEnemyConfig;
         else
             selectedConfig = UnityEngine.Random.value < 0.5f ? enemyConfig : goblinEnemyConfig;
+
+        if (selectedConfig == batEnemyConfig || selectedConfig == flyingEyeEnemyConfig || selectedConfig == crowEnemyConfig)
+            spawnPosition.y += 2f;
+
         SpawnConfiguredEnemy(selectedConfig, isBoss, spawnPosition);
     }
 
@@ -2732,7 +2748,13 @@ public sealed class TriunviratoGame : MonoBehaviour
                 continue;
             }
 
-            if (enemy.Tick(Time.deltaTime, castleTarget.position, FindKnightTargetForEnemy(enemy.transform.position)))
+            Transform target = enemy.IsFlying && castleTargetFlyingEnemy != null
+                ? castleTargetFlyingEnemy
+                : castleTarget;
+            KnightAlly knightTarget = enemy.IsFlying
+                ? null
+                : FindKnightTargetForEnemy(enemy.transform.position);
+            if (enemy.Tick(Time.deltaTime, target.position, knightTarget))
             {
                 Destroy(enemy.gameObject);
                 enemies.RemoveAt(i);
@@ -3023,7 +3045,10 @@ public sealed class TriunviratoGame : MonoBehaviour
             foreach (Enemy enemy in enemies)
             {
                 if (enemy == null || enemy.IsDead || tornado.HitEnemies.Contains(enemy)) continue;
-                if (DistanceToSegment(enemy.transform.position, start, end) > radius + GetEnemyHitRadius(enemy)) continue;
+                float distance = enemy.IsFlying
+                    ? DistanceToHorizontalSegment(enemy.AimPosition, start, end)
+                    : DistanceToSegment(enemy.transform.position, start, end);
+                if (distance > radius + GetEnemyHitRadius(enemy)) continue;
                 tornado.HitEnemies.Add(enemy);
                 float damage = GetWaterTornadoDamage();
                 if (tornado.IsFireTornado && fireTornadoSynergy != null)
@@ -3152,6 +3177,20 @@ public sealed class TriunviratoGame : MonoBehaviour
         float length = segment.sqrMagnitude;
         float t = length > 0f ? Mathf.Clamp01(Vector2.Dot((Vector2)(point - start), segment) / length) : 0f;
         return Vector2.Distance(point, (Vector2)start + segment * t);
+    }
+
+    private static float DistanceToHorizontalSegment(Vector3 point, Vector3 start, Vector3 end)
+    {
+        float nearestX = Mathf.Clamp(point.x, Mathf.Min(start.x, end.x), Mathf.Max(start.x, end.x));
+        return Mathf.Abs(point.x - nearestX);
+    }
+
+    private static bool IsWithinAbilityRadius(Enemy enemy, Vector3 position, float radius)
+    {
+        float hitRadius = GetEnemyHitRadius(enemy);
+        if (enemy.IsFlying)
+            return Mathf.Abs(enemy.AimPosition.x - position.x) <= radius + hitRadius;
+        return Vector2.Distance(position, enemy.AimPosition) <= radius + hitRadius;
     }
 
     private static float GetEnemyHitRadius(Enemy enemy)

@@ -4,6 +4,12 @@ using UnityEngine;
 public class Enemy : MonoBehaviour
 {
     private enum FinalBossState { None, Phase1, Phase1Death, Transforming, Phase2, FinalDeath, Victory }
+    private enum FlyingDeathPhase { None, FlyToFall, Falling, Death }
+    private const float BatFallSpeed = 2f;
+    private static readonly int BatFlyToFallState = Animator.StringToHash("Bat_FlyToFall");
+    private static readonly int BatFallState = Animator.StringToHash("Bat_Fall");
+    private static readonly int FlyingEyeFallState = Animator.StringToHash("FlyingEye_Fall");
+    private static readonly int CrowFallState = Animator.StringToHash("Crow_Fall");
     private static readonly int DamageFlashAmountId = Shader.PropertyToID("_DamageFlashAmount");
     private int IdleState;
     private int WalkState;
@@ -34,6 +40,8 @@ public class Enemy : MonoBehaviour
     private float allyAttackTimer;
     private float idleRemaining;
     private float deathFallbackTimer;
+    private float flyingDeathPhaseTimer;
+    private FlyingDeathPhase flyingDeathPhase;
     private float rootedUntil;
     private float knockbackTargetX;
     private float knockbackSpeed;
@@ -49,6 +57,7 @@ public class Enemy : MonoBehaviour
 
     public bool IsDead => isDead || finalBossState == FinalBossState.Phase1Death || finalBossState == FinalBossState.Transforming || finalBossState == FinalBossState.FinalDeath || finalBossState == FinalBossState.Victory;
     public bool IsBoss => isBoss;
+    public bool IsFlying => config != null && (config.Id == "enemy-bat" || config.Id == "enemy-flying-eye" || config.Id == "enemy-crow");
     public bool IsFinalBoss => config != null && config.IsFinalBoss;
     public bool RewardGranted => rewardGranted;
     public float CurrentHealth => currentHealth;
@@ -107,7 +116,8 @@ public class Enemy : MonoBehaviour
         damageSlowRemaining = 0f;
         healthBar = GetComponent<WorldHealthBar>();
         if (healthBar == null) healthBar = gameObject.AddComponent<WorldHealthBar>();
-        healthBar.Initialize(actorRenderer, config.HealthBarLength, config.HealthBarHeight, config.HealthBarOffset);
+        healthBar.Initialize(actorRenderer, config.HealthBarLength, config.HealthBarHeight,
+            config.HealthBarOffset, center);
         healthBar.SetHealth(currentHealth, MaximumHealth);
 
         float attackClipLength = GetClipLength(AttackState, config.AttackAnimationState, 1f);
@@ -151,8 +161,13 @@ public class Enemy : MonoBehaviour
             rootedUntil = 0f;
             combatEffects?.ClearAll();
             healthBar?.SetVisible(false);
-            PlayState(DeathState, 1f);
-            deathFallbackTimer = config.DeathAnimationFallbackSeconds;
+            if (IsFlying)
+                BeginFlyingDeath();
+            else
+            {
+                PlayState(DeathState, 1f);
+                deathFallbackTimer = config.DeathAnimationFallbackSeconds;
+            }
             GameSoundManager.Instance?.PlayEnemyDeath(config.DeathSound);
             return appliedDamage;
         }
@@ -187,6 +202,9 @@ public class Enemy : MonoBehaviour
         TickDamageFeedback(deltaTime);
         if (isDead)
         {
+            if (flyingDeathPhase != FlyingDeathPhase.None)
+                return TickFlyingDeath(deltaTime);
+
             deathFallbackTimer -= deltaTime;
             int resolvedDeathState = ResolveStateHash(DeathState);
             if (animator == null || !animator.HasState(0, resolvedDeathState))
@@ -276,6 +294,57 @@ public class Enemy : MonoBehaviour
         }
 
         return false;
+    }
+
+    private void BeginFlyingDeath()
+    {
+        deathFallbackTimer = config.DeathAnimationFallbackSeconds;
+        if (config.Id == "enemy-bat")
+        {
+            flyingDeathPhase = FlyingDeathPhase.FlyToFall;
+            flyingDeathPhaseTimer = GetClipLength(BatFlyToFallState, "Bat_FlyToFall", 0.5f);
+            PlayState(BatFlyToFallState, 1f);
+        }
+        else
+        {
+            flyingDeathPhase = FlyingDeathPhase.Falling;
+            PlayState(config.Id == "enemy-crow" ? CrowFallState : FlyingEyeFallState, 1f);
+        }
+    }
+
+    private bool TickFlyingDeath(float deltaTime)
+    {
+        if (flyingDeathPhase == FlyingDeathPhase.FlyToFall)
+        {
+            flyingDeathPhaseTimer -= deltaTime;
+            if (flyingDeathPhaseTimer <= 0f)
+            {
+                flyingDeathPhase = FlyingDeathPhase.Falling;
+                PlayState(BatFallState, 1f);
+            }
+            return false;
+        }
+
+        if (flyingDeathPhase == FlyingDeathPhase.Falling)
+        {
+            float nextY = Mathf.MoveTowards(transform.position.y, 0f, BatFallSpeed * deltaTime);
+            transform.position = new Vector3(transform.position.x, nextY, transform.position.z);
+            if (nextY <= 0f)
+            {
+                transform.position = new Vector3(transform.position.x, 0f, transform.position.z);
+                flyingDeathPhase = FlyingDeathPhase.Death;
+                deathFallbackTimer = config.DeathAnimationFallbackSeconds;
+                PlayState(DeathState, 1f);
+            }
+            return false;
+        }
+
+        deathFallbackTimer -= deltaTime;
+        if (animator == null || !animator.HasState(0, DeathState))
+            return deathFallbackTimer <= 0f;
+        AnimatorStateInfo deathInfo = animator.GetCurrentAnimatorStateInfo(0);
+        return (deathInfo.shortNameHash == DeathState && deathInfo.normalizedTime >= 1f) ||
+               deathFallbackTimer <= 0f;
     }
 
     private bool TickFinalBoss(float deltaTime, Vector3 castlePosition)

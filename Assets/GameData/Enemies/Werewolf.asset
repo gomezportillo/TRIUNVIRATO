@@ -15,7 +15,7 @@ MonoBehaviour:
   id: boss-werewolf
   displayName: Werewolf
   prefab: {fileID: 8800000000000000012, guid: 66fb834191f764e44b8e9d25e54e65cf, type: 3}
-  maximumHealth: 450
+  maximumHealth: 400
   additionalHealthPerWave: 30
   healthGrowthPerWave: 0.03
   movementSpeed: 0.55

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b15f0c26e01943f59de2e35d817a0001, type: 3}
+  m_Name: Bat
+  m_EditorClassIdentifier: 
+  id: enemy-bat
+  displayName: Bat
+  prefab: {fileID: 1000000000000000001, guid: 413739927d9c9e544920a8ae299579d3, type: 3}
+  maximumHealth: 15
+  additionalHealthPerWave: 5
+  healthGrowthPerWave: 0.05
+  movementSpeed: 0.6
+  slowPercentage: 70
+  slowDuration: 0.2
+  speedGrowthPerWave: 0.03
+  maximumSpeedMultiplier: 2.5
+  castleDamagePerAttack: 10
+  castleAttackInterval: 1.5
+  initialIdleDuration: 0.15
+  visualScale: 0.25
+  idleAnimationState: Bat_Fly
+  walkAnimationState: Bat_Fly
+  takeHitAnimationState: Bat_Hurt
+  deathAnimationState: Bat_Death
+  attackAnimationState: Bat_Attack
+  experienceReward: 18
+  deathSound: {fileID: 0}
+  healthBarLength: 0.33
+  healthBarHeight: 0.035
+  healthBarOffset: -0.15
+  deathAnimationFallbackSeconds: 1.1
+  finalBoss: 0
+  finalBossWalkState: FinalBoss_Walk
+  finalBossTransformState: FinalBoss_Transform
+  finalBossFlyState: FinalBoss_Fly
+  finalBossDieState: FinalBoss_Die

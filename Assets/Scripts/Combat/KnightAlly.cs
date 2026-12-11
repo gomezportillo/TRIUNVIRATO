@@ -114,7 +114,7 @@ public sealed class KnightAlly : MonoBehaviour
         if (enemies == null) return null;
         foreach (Enemy enemy in enemies)
         {
-            if (enemy == null || enemy.IsDead) continue;
+            if (enemy == null || enemy.IsDead || enemy.IsFlying) continue;
             float distance = Vector2.Distance(transform.position, enemy.AimPosition);
             if (distance < bestDistance) { best = enemy; bestDistance = distance; }
         }

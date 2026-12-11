@@ -6,6 +6,7 @@ public sealed class WorldHealthBar : MonoBehaviour
 {
     private static Sprite pixelSprite;
     private Transform barRoot;
+    private Transform horizontalAnchor;
     private SpriteRenderer actorRenderer;
     private SpriteRenderer background;
     private SpriteRenderer fill;
@@ -15,9 +16,11 @@ public sealed class WorldHealthBar : MonoBehaviour
     private float currentHealth;
     private float maximumHealth;
 
-    public void Initialize(SpriteRenderer actor, float barWidth, float barHeight, float verticalOffset)
+    public void Initialize(SpriteRenderer actor, float barWidth, float barHeight, float verticalOffset,
+        Transform xAnchor = null)
     {
         actorRenderer = actor;
+        horizontalAnchor = xAnchor;
         width = Mathf.Max(0.01f, barWidth);
         height = Mathf.Max(0.001f, barHeight);
         offset = verticalOffset;
@@ -41,7 +44,8 @@ public sealed class WorldHealthBar : MonoBehaviour
     {
         if (barRoot == null || actorRenderer == null) return;
         Bounds bounds = actorRenderer.bounds;
-        barRoot.position = new Vector3(bounds.center.x, bounds.max.y + offset, bounds.center.z);
+        float centerX = horizontalAnchor != null ? horizontalAnchor.position.x : bounds.center.x;
+        barRoot.position = new Vector3(centerX, bounds.max.y + offset, bounds.center.z);
 
         float parentScaleX = Mathf.Max(0.0001f, Mathf.Abs(barRoot.lossyScale.x));
         float parentScaleY = Mathf.Max(0.0001f, Mathf.Abs(barRoot.lossyScale.y));
