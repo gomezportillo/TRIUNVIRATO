@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b15f0c26e01943f59de2e35d817a0001, type: 3}
+  m_Name: Mushroom
+  m_EditorClassIdentifier: 
+  id: enemy-mushroom
+  displayName: Mushroom
+  prefab: {fileID: 7345098123456789012, guid: c3547cf6f3543c64ea13705c79f60bd6, type: 3}
+  maximumHealth: 35
+  additionalHealthPerWave: 8
+  healthGrowthPerWave: 0.06
+  movementSpeed: 0.3
+  slowPercentage: 50
+  slowDuration: 0.2
+  speedGrowthPerWave: 0.025
+  maximumSpeedMultiplier: 2
+  castleDamagePerAttack: 14
+  castleAttackInterval: 2.2
+  initialIdleDuration: 0.15
+  visualScale: 0.45
+  idleAnimationState: Mushroom
+  walkAnimationState: Mushroom_Run
+  takeHitAnimationState: Mushroom_TakeHit
+  deathAnimationState: Mushroom_Death
+  attackAnimationState: Mushroom_Attack2
+  experienceReward: 40
+  deathSound: {fileID: 8300000, guid: ec593acee6d4ec2459b33a157ff80767, type: 3}
+  healthBarLength: 0.55
+  healthBarHeight: 0.001
+  healthBarOffset: -0.25
+  deathAnimationFallbackSeconds: 1.2
+  finalBoss: 0
+  finalBossWalkState: FinalBoss_Walk
+  finalBossTransformState: FinalBoss_Transform
+  finalBossFlyState: FinalBoss_Fly
+  finalBossDieState: FinalBoss_Die

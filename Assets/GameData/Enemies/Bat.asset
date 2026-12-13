@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bat
   prefab: {fileID: 1000000000000000001, guid: 413739927d9c9e544920a8ae299579d3, type: 3}
   maximumHealth: 15
-  additionalHealthPerWave: 5
+  additionalHealthPerWave: 3
   healthGrowthPerWave: 0.05
   movementSpeed: 0.6
   slowPercentage: 70
@@ -26,7 +26,7 @@ MonoBehaviour:
   castleDamagePerAttack: 10
   castleAttackInterval: 1.5
   initialIdleDuration: 0.15
-  visualScale: 0.25
+  visualScale: 0.2
   idleAnimationState: Bat_Fly
   walkAnimationState: Bat_Fly
   takeHitAnimationState: Bat_Hurt

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>Updates scene-authored HUD text from the live game and local server state.</summary>
@@ -19,6 +20,7 @@ public sealed class SceneGameHUD : MonoBehaviour
     [SerializeField] private GameObject lobbyOverlay;
     [Header("Pausa")]
     [SerializeField] private GameObject pauseOverlay;
+    [SerializeField] private Button pauseBackToMenuButton;
     [SerializeField] private Text readyPlayersText;
     [Header("Experiencia individual")]
     [SerializeField] private GameObject experienceRoot;
@@ -29,7 +31,25 @@ public sealed class SceneGameHUD : MonoBehaviour
     [SerializeField, Min(0.05f)] private float refreshInterval = 0.2f;
     private float refreshTimer;
 
+    private void Awake()
+    {
+        if (pauseOverlay == null) return;
+        if (pauseBackToMenuButton == null)
+            pauseBackToMenuButton = FindBackButton(pauseOverlay.transform);
+        if (pauseBackToMenuButton != null)
+            pauseBackToMenuButton.onClick.AddListener(ReturnToMainMenu);
+    }
+
     private void Start() => Refresh();
+
+    private static Button FindBackButton(Transform root)
+    {
+        foreach (Button button in root.GetComponentsInChildren<Button>(true))
+            if (button.name == "BackToMenu Button") return button;
+        return null;
+    }
+
+    private static void ReturnToMainMenu() => SceneManager.LoadScene("MainMenu");
 
     private void Update()
     {

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Flying Eye
   prefab: {fileID: 1000000000000000002, guid: bc9ddcd2b16eb7b4eb4ee53d63001996, type: 3}
   maximumHealth: 25
-  additionalHealthPerWave: 5
+  additionalHealthPerWave: 4
   healthGrowthPerWave: 0.05
   movementSpeed: 0.25
   slowPercentage: 70

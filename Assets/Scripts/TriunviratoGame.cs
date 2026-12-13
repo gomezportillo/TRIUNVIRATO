@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 /// <summary>Runs the first playable TRIUNVIRATO prototype using scene-authored objects.</summary>
 public sealed class TriunviratoGame : MonoBehaviour
 {
+    public enum HeroTargetPriority { MostAdvanced, Ground, Flying, Bosses }
     private const string NormalAttackState = "Attack_Normal";
     public enum MatchStatus { WaitingForPlayers, InProgress, Finished }
     private enum DamageCategory { Hero = 0, Tower = 1, SpecialAbility = 2, Clone = 3 }
@@ -37,6 +38,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     [SerializeField] private AnimatorOverrideController[] wolfColorControllers;
     [SerializeField] private EnemyConfig enemyConfig;
     [SerializeField] private EnemyConfig goblinEnemyConfig;
+    [SerializeField] private EnemyConfig mushroomEnemyConfig;
     [SerializeField] private EnemyConfig batEnemyConfig;
     [SerializeField] private EnemyConfig flyingEyeEnemyConfig;
     [SerializeField] private EnemyConfig crowEnemyConfig;
@@ -133,7 +135,7 @@ public sealed class TriunviratoGame : MonoBehaviour
     private readonly float[] heroRangeMultipliers = { 1f, 1f, 1f };
     private readonly float[] heroRangeFixedBonus = new float[3];
     private readonly float[] heroSplashMultipliers = { 1f, 1f, 1f };
-    private readonly bool[] heroBossTargetPriority = new bool[3];
+    private readonly HeroTargetPriority[] heroTargetPriority = new HeroTargetPriority[3];
     private readonly float[] upgradeOfferSelectableAt = new float[3];
     private readonly bool[] heroRangePreviewVisible = new bool[3];
     private readonly LineRenderer[] heroRangeIndicators = new LineRenderer[3];
@@ -378,7 +380,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         if (tierraHero == null || aireHero == null || marHero == null ||
             tierraConfig == null || aireConfig == null || marConfig == null ||
             enemySpawner == null || castleTarget == null || enemyConfig == null || bossConfig == null ||
-            goblinEnemyConfig == null || goblinEnemyConfig.Prefab == null || finalBossConfig == null || finalBossConfig.Prefab == null || finalBossMap == null ||
+            goblinEnemyConfig == null || goblinEnemyConfig.Prefab == null || mushroomEnemyConfig == null || mushroomEnemyConfig.Prefab == null || finalBossConfig == null || finalBossConfig.Prefab == null || finalBossMap == null ||
             enemyConfig.Prefab == null || bossConfig.Prefab == null || damageFont == null ||
             nightEnemyConfig == null || nightEnemyConfig.Prefab == null || crowEnemyConfig == null || crowEnemyConfig.Prefab == null ||
             nightBossConfig == null || nightBossConfig.Prefab == null)
@@ -612,7 +614,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         marBossDamageBonusPercent = 0f;
         Array.Clear(heroAttackRateFixedBonus, 0, heroAttackRateFixedBonus.Length);
         Array.Clear(heroRangeFixedBonus, 0, heroRangeFixedBonus.Length);
-        Array.Clear(heroBossTargetPriority, 0, heroBossTargetPriority.Length);
+        Array.Clear(heroTargetPriority, 0, heroTargetPriority.Length);
         Array.Clear(heroRangePreviewVisible, 0, heroRangePreviewVisible.Length);
         Array.Clear(heroSplashFixedBonus, 0, heroSplashFixedBonus.Length);
         Array.Clear(graspNormalDurationBonus, 0, graspNormalDurationBonus.Length);
@@ -1551,7 +1553,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         if (army == ArmyType.Mar && abilityId == ElectricBirdAbilityId)
         {
             if (!bypassCooldown && !IsAbilityUnlocked(army, abilityId)) { message = "Ave eléctrica aún no está desbloqueada."; return false; }
-            Enemy target = SelectLightningTarget();
+            Enemy target = SelectElectricBirdTarget();
             if (!CanActivateElectricBird(bypassCooldown) || target == null)
             { message = "Ave eléctrica no tiene un objetivo válido."; return false; }
             Defender mar = defenders[(int)ArmyType.Mar];
@@ -1923,9 +1925,14 @@ public sealed class TriunviratoGame : MonoBehaviour
 
     private Enemy SelectLightningTarget()
     {
-        bool bossesFirst = heroBossTargetPriority[(int)ArmyType.Mar];
-        Enemy preferred = FindHighestHealthEnemyByBossType(bossesFirst);
-        return preferred != null ? preferred : FindHighestHealthEnemyByBossType(!bossesFirst);
+        return FindTargetByProgress(Vector3.zero, float.PositiveInfinity,
+            HeroTargetPriority.MostAdvanced);
+    }
+
+    private Enemy SelectElectricBirdTarget()
+    {
+        Enemy boss = FindHighestHealthEnemyByBossType(true);
+        return boss != null ? boss : SelectLightningTarget();
     }
 
     private Enemy FindHighestHealthEnemyByBossType(bool bossesOnly)
@@ -1937,24 +1944,6 @@ public sealed class TriunviratoGame : MonoBehaviour
             if (best == null || enemy.CurrentHealth > best.CurrentHealth) best = enemy;
         }
         return best;
-    }
-
-    private Enemy FindNearestEnemyToPosition(Vector3 position)
-    {
-        Enemy nearest = null;
-        float nearestDistanceSquared = float.PositiveInfinity;
-        foreach (Enemy enemy in enemies)
-        {
-            if (enemy == null || enemy.IsDead || enemy.IsFlying)
-                continue;
-            float distanceSquared = ((Vector2)enemy.AimPosition - (Vector2)position).sqrMagnitude;
-            if (distanceSquared < nearestDistanceSquared)
-            {
-                nearest = enemy;
-                nearestDistanceSquared = distanceSquared;
-            }
-        }
-        return nearest;
     }
 
     private void PlaySpecialAttackAnimation(Defender defender)
@@ -2050,7 +2039,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         float bossDuration = ability != null ? Mathf.Min(normalDuration, Mathf.Max(0f, ability.BossDuration + graspBossDurationBonus[(int)ArmyType.Tierra])) : 0f;
         foreach (Enemy enemy in enemies)
         {
-            if (enemy == null || enemy.IsDead)
+            if (enemy == null || enemy.IsDead || enemy.IsFlying)
                 continue;
             enemy.ApplyRooted(enemy.IsBoss ? bossDuration : normalDuration);
             float rootDuration = enemy.IsBoss ? bossDuration : normalDuration;
@@ -2325,13 +2314,32 @@ public sealed class TriunviratoGame : MonoBehaviour
         return config.Range * GetHeroRangeMultiplier(army) + GetHeroRangeFixedBonus(army);
     }
 
-    public bool GetHeroBossTargetPriority(ArmyType army) => IsValidArmy(army) && heroBossTargetPriority[(int)army];
+    public string GetHeroTargetPriority(ArmyType army)
+    {
+        if (!IsValidArmy(army)) return "advanced";
+        switch (heroTargetPriority[(int)army])
+        {
+            case HeroTargetPriority.Ground: return "ground";
+            case HeroTargetPriority.Flying: return "flying";
+            case HeroTargetPriority.Bosses: return "bosses";
+            default: return "advanced";
+        }
+    }
 
-    public bool SetHeroBossTargetPriority(ArmyType army, bool bossesFirst)
+    public bool SetHeroTargetPriority(ArmyType army, string priority)
     {
         if (!IsValidArmy(army)) return false;
-        if (heroBossTargetPriority[(int)army] == bossesFirst) return true;
-        heroBossTargetPriority[(int)army] = bossesFirst;
+        HeroTargetPriority selected;
+        switch (priority)
+        {
+            case "advanced": selected = HeroTargetPriority.MostAdvanced; break;
+            case "ground": selected = HeroTargetPriority.Ground; break;
+            case "flying": selected = HeroTargetPriority.Flying; break;
+            case "bosses": selected = HeroTargetPriority.Bosses; break;
+            default: return false;
+        }
+        if (heroTargetPriority[(int)army] == selected) return true;
+        heroTargetPriority[(int)army] = selected;
         StateRevision++;
         return true;
     }
@@ -2446,7 +2454,12 @@ public sealed class TriunviratoGame : MonoBehaviour
         else if (nightWaveActive)
             selectedConfig = nightEnemyConfig;
         else
-            selectedConfig = UnityEngine.Random.value < 0.5f ? enemyConfig : goblinEnemyConfig;
+        {
+            float groundEnemyRoll = UnityEngine.Random.value;
+            selectedConfig = groundEnemyRoll < 0.45f ? enemyConfig
+                : groundEnemyRoll < 0.90f ? goblinEnemyConfig
+                : mushroomEnemyConfig;
+        }
 
         if (selectedConfig == batEnemyConfig || selectedConfig == flyingEyeEnemyConfig || selectedConfig == crowEnemyConfig)
             spawnPosition.y += 2f;
@@ -2590,7 +2603,7 @@ public sealed class TriunviratoGame : MonoBehaviour
 
     private static GameObject FindSceneObjectIncludingInactive(string objectName)
     {
-        Transform[] sceneTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Transform[] sceneTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Include);
         foreach (Transform sceneTransform in sceneTransforms)
             if (sceneTransform.name == objectName) return sceneTransform.gameObject;
         return null;
@@ -3085,8 +3098,7 @@ public sealed class TriunviratoGame : MonoBehaviour
                     electricBirdProjectiles.RemoveAt(i);
                     continue;
                 }
-                bird.Target = bird.Target != null && !bird.Target.IsDead
-                    ? bird.Target : FindNearestEnemyToPosition(bird.OriginalTargetPosition);
+                bird.Target = SelectElectricBirdTarget();
                 if (bird.Target == null) { electricBirdProjectiles.RemoveAt(i); continue; }
                 Vector3 origin = defenders[(int)ArmyType.Mar].AttackSpawn.position;
                 bird.View = Instantiate(electricBirdAbility.ProjectilePrefab, origin, Quaternion.identity);
@@ -3108,9 +3120,11 @@ public sealed class TriunviratoGame : MonoBehaviour
                 continue;
             }
             bird.RemainingLifetime -= deltaTime;
-            bool retargeted = bird.Target == null || bird.Target.IsDead;
+            Enemy bossTarget = FindHighestHealthEnemyByBossType(true);
+            bool retargeted = (bossTarget != null && bird.Target != bossTarget) ||
+                              bird.Target == null || bird.Target.IsDead;
             if (retargeted)
-                bird.Target = FindNearestEnemyToPosition(bird.OriginalTargetPosition);
+                bird.Target = bossTarget != null ? bossTarget : SelectElectricBirdTarget();
             if (bird.Target == null)
             { Destroy(bird.View); electricBirdProjectiles.RemoveAt(i); continue; }
 
@@ -3315,21 +3329,21 @@ public sealed class TriunviratoGame : MonoBehaviour
     private Enemy FindTarget(Vector3 origin, float range, ArmyType? army = null)
     {
         if (!army.HasValue)
-            return FindTargetByProgress(origin, range, null);
+            return FindTargetByProgress(origin, range, HeroTargetPriority.MostAdvanced);
 
-        bool bossesFirst = heroBossTargetPriority[(int)army.Value];
-        Enemy best = FindTargetByProgress(origin, range, bossesFirst);
-        return best != null ? best : FindTargetByProgress(origin, range, !bossesFirst);
+        HeroTargetPriority priority = heroTargetPriority[(int)army.Value];
+        Enemy best = FindTargetByProgress(origin, range, priority);
+        return best != null ? best : FindTargetByProgress(origin, range, HeroTargetPriority.MostAdvanced);
     }
 
-    private Enemy FindTargetByProgress(Vector3 origin, float range, bool? bossesOnly)
+    private Enemy FindTargetByProgress(Vector3 origin, float range, HeroTargetPriority priority)
     {
         Enemy best = null;
         float bestX = float.NegativeInfinity;
         const float horizontalTieTolerance = 0.0001f;
         foreach (Enemy enemy in enemies)
         {
-            if (enemy == null || enemy.IsDead || (bossesOnly.HasValue && enemy.IsBoss != bossesOnly.Value))
+            if (enemy == null || enemy.IsDead || !MatchesTargetPriority(enemy, priority))
                 continue;
             Vector3 enemyPosition = enemy.AimPosition;
             if (Vector2.Distance(origin, enemyPosition) > range)
@@ -3343,6 +3357,17 @@ public sealed class TriunviratoGame : MonoBehaviour
             }
         }
         return best;
+    }
+
+    private static bool MatchesTargetPriority(Enemy enemy, HeroTargetPriority priority)
+    {
+        switch (priority)
+        {
+            case HeroTargetPriority.Ground: return !enemy.IsFlying;
+            case HeroTargetPriority.Flying: return enemy.IsFlying;
+            case HeroTargetPriority.Bosses: return enemy.IsBoss;
+            default: return true;
+        }
     }
 
     internal bool CanCombat => matchStatus == MatchStatus.InProgress && waveInProgress && !paused && !finished;
@@ -3412,6 +3437,10 @@ public sealed class TriunviratoGame : MonoBehaviour
         if (finalBossIntroCoroutine != null) { StopCoroutine(finalBossIntroCoroutine); finalBossIntroCoroutine = null; }
 
         if (nightWaveActive) EndNightWave();
+
+        if (!didWin)
+            foreach (Enemy enemy in enemies)
+                enemy?.HideHealthBar();
 
         for (int army = 0; army < 3; army++)
         {

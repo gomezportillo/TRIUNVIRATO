@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   abilityName: "Hurac\xE1n imparable"
   description: "Lanza un torbellino que avanza da\xF1ando y empujando a los enemigos"
-  cooldown: 30
+  cooldown: 25
   effectController: {fileID: 0}
   effectScale: 1
   activationSound: {fileID: 8300000, guid: 817f111bedb9f1649872900147ba1075, type: 3}
   activationSoundPlayCount: 1
   tornadoPrefab: {fileID: 8877750642822802525, guid: 193cdae5d01fae543ad90f951db39f18, type: 3}
-  initialWorldPosition: {x: 4.5, y: -0.3}
-  damage: 10
+  initialWorldPosition: {x: 5, y: -0.3}
+  damage: 20
   travelSpeed: 3
   collisionRadius: 0.3
-  pushDistance: -3
+  pushDistance: -3.5
   pushSpeed: 3.5
   damageUpgradePercent: 50
   pushDistanceUpgrade: 0.25

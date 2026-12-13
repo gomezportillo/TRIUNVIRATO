@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>Shows the TV end screen and provides its direct restart action.</summary>
@@ -14,6 +15,8 @@ public sealed class MatchEndOverlay : MonoBehaviour
     [SerializeField] private Text victoryConfirmedPlayersText;
     [SerializeField] private Button restartButton;
     [SerializeField] private Button victoryRestartButton;
+    [SerializeField] private Button backToMenuButton;
+    [SerializeField] private Button victoryBackToMenuButton;
 
     private bool isShowing;
     private bool isVictoryShowing;
@@ -24,6 +27,14 @@ public sealed class MatchEndOverlay : MonoBehaviour
             restartButton.onClick.AddListener(RestartMatch);
         if (victoryRestartButton != null)
             victoryRestartButton.onClick.AddListener(RestartMatch);
+        if (backToMenuButton == null && overlay != null)
+            backToMenuButton = FindBackButton(overlay.transform);
+        if (victoryBackToMenuButton == null && victoryOverlay != null)
+            victoryBackToMenuButton = FindBackButton(victoryOverlay.transform);
+        if (backToMenuButton != null)
+            backToMenuButton.onClick.AddListener(ReturnToMainMenu);
+        if (victoryBackToMenuButton != null)
+            victoryBackToMenuButton.onClick.AddListener(ReturnToMainMenu);
 
         EnsureUiInputSystem();
         SetVisible(false);
@@ -71,6 +82,15 @@ public sealed class MatchEndOverlay : MonoBehaviour
         if (game != null && game.Status == TriunviratoGame.MatchStatus.Finished)
             game.RestartFinishedMatch();
     }
+
+    private static Button FindBackButton(Transform root)
+    {
+        foreach (Button button in root.GetComponentsInChildren<Button>(true))
+            if (button.name == "BackToMenu Button") return button;
+        return null;
+    }
+
+    private static void ReturnToMainMenu() => SceneManager.LoadScene("MainMenu");
 
     private static void EnsureUiInputSystem()
     {

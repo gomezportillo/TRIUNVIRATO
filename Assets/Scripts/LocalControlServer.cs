@@ -141,7 +141,7 @@ public sealed class LocalControlServer : MonoBehaviour
         public float towerRange;
         public float towerAttackCooldown;
         public bool canControl;
-        public bool heroBossTargetPriority;
+        public string heroTargetPriority;
         public bool heroRangePreviewVisible;
         public bool objectiveTabOpen;
         public string objectivePlayerName;
@@ -893,13 +893,18 @@ public sealed class LocalControlServer : MonoBehaviour
     {
         message = null;
         if (!TryGetControllableArmy(session, armyName, out ArmyType army, out message)) return false;
-        if (priority != "bosses" && priority != "enemies")
+        if (!game.SetHeroTargetPriority(army, priority))
         {
             message = "Prioridad de objetivo no válida.";
             return false;
         }
-        game.SetHeroBossTargetPriority(army, priority == "bosses");
-        message = priority == "bosses" ? "Prioridad de bosses actualizada." : "Prioridad de enemigos actualizada.";
+        switch (priority)
+        {
+            case "ground": message = "Objetivo: enemigos terrestres."; break;
+            case "flying": message = "Objetivo: enemigos aéreos."; break;
+            case "bosses": message = "Objetivo: bosses."; break;
+            default: message = "Objetivo: enemigos más avanzados."; break;
+        }
         return true;
     }
 
@@ -1261,7 +1266,7 @@ public sealed class LocalControlServer : MonoBehaviour
             towerRange = towerManager.GetCurrentRange(army),
             towerAttackCooldown = towerManager.GetCurrentCooldown(army),
             canControl = canControl,
-            heroBossTargetPriority = game != null && game.GetHeroBossTargetPriority(army),
+            heroTargetPriority = game != null ? game.GetHeroTargetPriority(army) : "advanced",
             heroRangePreviewVisible = session != null && session.ObjectiveTabOpen &&
                 session.ObjectiveTabArmyIndex == (int)army,
             objectiveTabOpen = armySession != null && armySession.ObjectiveTabOpen,

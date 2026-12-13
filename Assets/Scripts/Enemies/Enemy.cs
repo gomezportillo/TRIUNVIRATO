@@ -67,6 +67,8 @@ public class Enemy : MonoBehaviour
     public Vector3 AimPosition => center != null ? center.position : transform.position;
     public bool IsRooted => isRooted || Time.time < rootedUntil;
 
+    internal void HideHealthBar() => healthBar?.SetVisible(false);
+
     private void LateUpdate()
     {
         if (animator == null || isDead) return;

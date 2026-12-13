@@ -88,8 +88,9 @@
     .final-screen h2 { margin-top: 0; }
     .final-votes { font-weight: 800; color: #cbd5e1; }
     .lobby-actions { display: grid; gap: 2px; }
-    .player-name-field { display: grid; gap: 6px; margin: 14px 0 8px; color: #cbd5e1; font-size: .92rem; font-weight: 650; }
-    .player-name-field input { width: 100%; min-height: 46px; border: 1px solid #40516a; border-radius: 8px; padding: 9px 11px; background: #101a29; color: #f8fafc; font: inherit; }
+    .player-name-field { display: grid; gap: 6px; margin: 14px 0 18px; color: #cbd5e1; font-size: .92rem; font-weight: 650; }
+    .player-name-field input { width: 100%; min-height: 46px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; background: #fff; color: #111827; font: inherit; }
+    .player-name-field input::placeholder { color: #64748b; opacity: 1; }
     [hidden] { display: none !important; }
     @media (max-width: 360px) { body { padding-left: 10px; padding-right: 10px; } .section-tabs button { font-size: .8rem; } }
   </style>
@@ -511,12 +512,15 @@
         const panel = document.createDocumentFragment();
         const heading = document.createElement('h3'); heading.textContent = 'Prioridad de ataque';
         const note = document.createElement('p'); note.className = 'description';
-        note.textContent = `Rango actual: ${numberFormat.format(army.heroRange || 0)} unidades. Los bosses se priorizan solo cuando están dentro del rango.`;
+        note.textContent = `Rango actual: ${numberFormat.format(army.heroRange || 0)} unidades. Si no hay objetivos de la categoría elegida dentro del rango, se ataca al enemigo más avanzado.`;
         panel.append(heading, note);
         for (const option of [
-          { id: 'enemies', label: 'Enemigos', selected: !army.heroBossTargetPriority },
-          { id: 'bosses', label: 'Bosses', selected: !!army.heroBossTargetPriority }
+          { id: 'advanced', label: 'Enemigos más avanzados' },
+          { id: 'ground', label: 'Enemigos terrestres' },
+          { id: 'flying', label: 'Enemigos aéreos' },
+          { id: 'bosses', label: 'Bosses' }
         ]) {
+          option.selected = (army.heroTargetPriority || 'advanced') === option.id;
           const button = document.createElement('button');
           button.className = `objective-choice${option.selected ? ' selected' : ''}`;
           button.setAttribute('aria-pressed', String(option.selected));

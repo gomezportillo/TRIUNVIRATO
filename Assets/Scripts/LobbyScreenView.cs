@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>Scene-authored local lobby. Dynamic text and QR data are refreshed from the live game/server.</summary>
@@ -8,6 +9,7 @@ public sealed class LobbyScreenView : MonoBehaviour
     [SerializeField] private TriunviratoGame game;
     [SerializeField] private LocalControlServer controlServer;
     [SerializeField] private CanvasGroup visibilityGroup;
+    [SerializeField] private Button backButton;
 
     [Header("Textos editables en escena")]
     [SerializeField] private Text versionText;
@@ -35,7 +37,10 @@ public sealed class LobbyScreenView : MonoBehaviour
         if (game == null) game = FindAnyObjectByType<TriunviratoGame>();
         if (controlServer == null) controlServer = FindAnyObjectByType<LocalControlServer>();
         if (visibilityGroup != null) visibleAlpha = visibilityGroup.alpha;
+        if (backButton != null) backButton.onClick.AddListener(ReturnToMainMenu);
     }
+
+    private static void ReturnToMainMenu() => SceneManager.LoadScene("MainMenu");
 
     private void Update()
     {

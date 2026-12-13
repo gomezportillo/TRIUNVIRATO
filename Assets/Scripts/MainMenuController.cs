@@ -5,6 +5,8 @@ using UnityEngine.UI;
 /// <summary>Wires the scene-authored main menu controls to their actions.</summary>
 public sealed class MainMenuController : MonoBehaviour
 {
+    private static GameObject persistentCrtOverlay;
+
     [Header("Pantallas")]
     [SerializeField] private GameObject mainPanel;
     [SerializeField] private GameObject optionsPanel;
@@ -32,7 +34,16 @@ public sealed class MainMenuController : MonoBehaviour
     private void Awake()
     {
         QualitySettings.vSyncCount = 1;
-        DontDestroyOnLoad(crtScanlineOverlay.transform.root.gameObject);
+        if (persistentCrtOverlay == null)
+        {
+            persistentCrtOverlay = crtScanlineOverlay;
+            DontDestroyOnLoad(crtScanlineOverlay.transform.root.gameObject);
+        }
+        else if (persistentCrtOverlay != crtScanlineOverlay)
+        {
+            Destroy(crtScanlineOverlay.transform.root.gameObject);
+            crtScanlineOverlay = persistentCrtOverlay;
+        }
         crtScanlineOverlay.SetActive(crtEnabled);
         CRTFullscreenFeature.SetEffectsEnabled(crtEnabled);
         startButton.onClick.AddListener(StartGame);
