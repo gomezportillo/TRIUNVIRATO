@@ -54,6 +54,25 @@ public class Enemy : MonoBehaviour
     private float bossStateTimer, bossTransformDuration, bossCastleAttackTimer;
     private bool bossVictoryReported;
     private bool bossAtCastle;
+    [Header("Mushroom: apoyo de esporas")]
+    [SerializeField] private GameObject poisonExplosionPrefab;
+    [SerializeField] private GameObject unstoppableBuffIconPrefab;
+    [SerializeField, Min(0.1f)] private float unstoppableBuffDuration = 3f;
+    [SerializeField] private Sprite[] unstoppableBuffIconFrames = new Sprite[6];
+    [SerializeField, Min(1f)] private float unstoppableBuffIconFrameRate = 12f;
+    [SerializeField] private Vector2 mushroomDetonationXRange = new Vector2(-4f, 2f);
+    private bool mushroomDetonationPending;
+    private bool mushroomDetonated;
+    private bool mushroomExplosionSpawned;
+    private float mushroomDetonationX;
+    private float mushroomAttackTimer;
+    private float mushroomAttackDuration;
+    private int mushroomAttackState;
+    [SerializeField, Min(0f)] private float mushroomAttackImpactTime = 0.6f;
+    private const string UnstoppableEffectId = "unstoppable";
+    [SerializeField, Tooltip("Orden base del sprite de enemigos. Se ajusta según su coordenada Y.")] private int depthSortingOrderBase = 10;
+    [SerializeField, Min(0f), Tooltip("Cuántos niveles de sortingOrder cambia por unidad de Y.")] private float depthSortingOrderPerUnit = 20f;
+    [SerializeField, Min(0f), Tooltip("Altura visual que se resta a los voladores para ordenar su profundidad respecto al suelo.")] private float flyingDepthHeightOffset = 2f;
 
     public bool IsDead => isDead || finalBossState == FinalBossState.Phase1Death || finalBossState == FinalBossState.Transforming || finalBossState == FinalBossState.FinalDeath || finalBossState == FinalBossState.Victory;
     public bool IsBoss => isBoss;
@@ -66,12 +85,64 @@ public class Enemy : MonoBehaviour
     public TimedCombatEffects Effects => combatEffects;
     public Vector3 AimPosition => center != null ? center.position : transform.position;
     public bool IsRooted => isRooted || Time.time < rootedUntil;
+    public bool IsUnstoppable => combatEffects != null && combatEffects.Has(UnstoppableEffectId);
+
+    private static bool CrossesMushroomDetonationX(float fromX, float toX, float targetX) =>
+        (fromX >= targetX && toX <= targetX) || (fromX <= targetX && toX >= targetX);
+
+    private void SpawnPoisonExplosion()
+    {
+        mushroomExplosionSpawned = true;
+        if (poisonExplosionPrefab == null) return;
+        GameObject explosion = Instantiate(poisonExplosionPrefab, transform.position, Quaternion.identity);
+        SpriteRenderer explosionRenderer = explosion.GetComponentInChildren<SpriteRenderer>(true);
+        if (explosionRenderer != null)
+        {
+            if (actorRenderer != null) explosionRenderer.sortingLayerID = actorRenderer.sortingLayerID;
+            explosionRenderer.sortingOrder = actorRenderer != null ? actorRenderer.sortingOrder + 10 : 20;
+        }
+        CircleCollider2D circle = explosion.GetComponent<CircleCollider2D>();
+        Vector2 centerPoint = circle != null ? (Vector2)explosion.transform.TransformPoint(circle.offset) : (Vector2)explosion.transform.position;
+        float radius = circle != null ? circle.radius * Mathf.Max(Mathf.Abs(explosion.transform.lossyScale.x), Mathf.Abs(explosion.transform.lossyScale.y)) : 1f;
+        foreach (Enemy target in FindObjectsOfType<Enemy>())
+        {
+            if (target == null || target.IsDead || Vector2.Distance(centerPoint, target.transform.position) > radius) continue;
+            if (target.combatEffects == null) target.combatEffects = target.GetComponent<TimedCombatEffects>() ?? target.gameObject.AddComponent<TimedCombatEffects>();
+            target.combatEffects.Apply(new TimedCombatEffects.Snapshot
+            {
+                id = UnstoppableEffectId,
+                owner = "Mushroom",
+                remaining = unstoppableBuffDuration,
+                damageMultiplier = 1f,
+                attackSpeedMultiplier = 1f,
+                movementSpeedMultiplier = 1f,
+                incomingDamageMultiplier = 1f,
+                iconPrefab = unstoppableBuffIconPrefab,
+                animationIconFrames = unstoppableBuffIconFrames,
+                iconFrameRate = unstoppableBuffIconFrameRate,
+                iconFreezeNormalizedTime = 1f,
+                iconSize = 1f,
+                iconOffset = new Vector2(0.35f, 0.25f),
+                iconVerticalSpacing = 0.35f
+            });
+            target.rootedUntil = Time.time;
+            target.isRooted = false;
+            target.isBeingKnockedBack = false;
+        }
+        float lifetime = 1.5f;
+        Animator effectAnimator = explosion.GetComponent<Animator>();
+        if (effectAnimator != null && effectAnimator.runtimeAnimatorController != null)
+            foreach (AnimationClip clip in effectAnimator.runtimeAnimatorController.animationClips)
+                lifetime = Mathf.Max(lifetime, clip.length);
+        Destroy(explosion, lifetime);
+    }
 
     internal void HideHealthBar() => healthBar?.SetVisible(false);
 
     private void LateUpdate()
     {
         if (animator == null || isDead) return;
+        UpdateDepthSortingOrder();
         if (config != null && config.IsFinalBoss &&
             (finalBossState == FinalBossState.Phase1Death || (bossAtCastle &&
              (finalBossState == FinalBossState.Phase1 || finalBossState == FinalBossState.Phase2))))
@@ -80,6 +151,13 @@ public class Enemy : MonoBehaviour
             return;
         }
         animator.speed = IsRooted ? 0f : GetEffectiveAnimationSpeed();
+    }
+
+    private void UpdateDepthSortingOrder()
+    {
+        if (actorRenderer == null) return;
+        float depthY = transform.position.y - (IsFlying ? flyingDepthHeightOffset : 0f);
+        actorRenderer.sortingOrder = depthSortingOrderBase - Mathf.RoundToInt(depthY * depthSortingOrderPerUnit);
     }
 
     internal void Initialize(EnemyConfig enemyConfig, TriunviratoGame owner, int wave, bool boss, RuntimeAnimatorController animatorControllerOverride = null)
@@ -130,6 +208,13 @@ public class Enemy : MonoBehaviour
         deathFallbackTimer = config.DeathAnimationFallbackSeconds;
         if (config.IsFinalBoss) PlayFinalBossState(finalBossWalkHash);
         else PlayState(IdleState, 1f);
+        if (config.Id == "enemy-mushroom")
+        {
+            mushroomDetonationPending = true;
+            mushroomDetonated = mushroomExplosionSpawned = false;
+            mushroomDetonationX = Random.Range(Mathf.Min(mushroomDetonationXRange.x, mushroomDetonationXRange.y), Mathf.Max(mushroomDetonationXRange.x, mushroomDetonationXRange.y));
+            mushroomAttackState = Animator.StringToHash("Mushroom_Attack3");
+        }
     }
 
     /// <summary>Returns only the damage that actually reduced health, capped by remaining health.</summary>
@@ -180,7 +265,7 @@ public class Enemy : MonoBehaviour
 
     internal void ApplyRooted(float duration)
     {
-        if (IsDead || duration <= 0f)
+        if (IsDead || IsUnstoppable || duration <= 0f)
             return;
         rootedUntil = Mathf.Max(rootedUntil, Time.time + duration);
     }
@@ -188,7 +273,7 @@ public class Enemy : MonoBehaviour
     /// <summary>Moves an enemy by a bounded horizontal impulse unless zombie grasp currently owns its movement.</summary>
     internal bool TryApplyKnockback(float signedDistance, float speed, float minimumX, float maximumX)
     {
-        if (IsDead || IsRooted || Mathf.Abs(signedDistance) <= 0.001f || speed <= 0f) return false;
+        if (IsDead || IsUnstoppable || IsRooted || Mathf.Abs(signedDistance) <= 0.001f || speed <= 0f) return false;
         knockbackTargetX = Mathf.Clamp(transform.position.x + signedDistance, minimumX, maximumX);
         if (Mathf.Abs(knockbackTargetX - transform.position.x) <= 0.001f) return false;
         knockbackSpeed = speed;
@@ -232,6 +317,19 @@ public class Enemy : MonoBehaviour
             isRooted = false;
             if (animator != null)
                 animator.speed = GetEffectiveAnimationSpeed();
+        }
+
+        if (mushroomDetonated && mushroomAttackTimer > 0f)
+        {
+            mushroomAttackTimer -= deltaTime;
+            if (!mushroomExplosionSpawned && mushroomAttackTimer <= mushroomAttackDuration - mushroomAttackImpactTime)
+                SpawnPoisonExplosion();
+            if (mushroomAttackTimer <= 0f)
+            {
+                mushroomAttackTimer = 0f;
+                if (animator != null) PlayState(WalkState, 1f);
+            }
+            return false;
         }
 
         if (isBeingKnockedBack)
@@ -283,7 +381,17 @@ public class Enemy : MonoBehaviour
         }
 
         float effectiveMovementSpeed = movementSpeed * (combatEffects != null ? combatEffects.MovementSpeedMultiplier : 1f) * GetDamageSlowMultiplier();
-        transform.position = Vector3.MoveTowards(transform.position, castlePosition, effectiveMovementSpeed * deltaTime);
+        Vector3 nextPosition = Vector3.MoveTowards(transform.position, castlePosition, effectiveMovementSpeed * deltaTime);
+        if (mushroomDetonationPending && CrossesMushroomDetonationX(transform.position.x, nextPosition.x, mushroomDetonationX))
+        {
+            mushroomDetonationPending = false;
+            mushroomDetonated = true;
+            mushroomAttackDuration = GetClipLength(mushroomAttackState, "Mushroom_Attack3", 1.1f);
+            mushroomAttackTimer = mushroomAttackDuration;
+            PlayState(mushroomAttackState, 1f);
+            return false;
+        }
+        transform.position = nextPosition;
         if (Vector2.Distance(transform.position, castlePosition) <= 0.2f)
         {
             hasReachedCastle = true;

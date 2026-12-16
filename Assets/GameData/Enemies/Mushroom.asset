@@ -34,9 +34,9 @@ MonoBehaviour:
   attackAnimationState: Mushroom_Attack2
   experienceReward: 40
   deathSound: {fileID: 8300000, guid: ec593acee6d4ec2459b33a157ff80767, type: 3}
-  healthBarLength: 0.55
-  healthBarHeight: 0.001
-  healthBarOffset: -0.25
+  healthBarLength: 0.6
+  healthBarHeight: 0.035
+  healthBarOffset: -0.65
   deathAnimationFallbackSeconds: 1.2
   finalBoss: 0
   finalBossWalkState: FinalBoss_Walk

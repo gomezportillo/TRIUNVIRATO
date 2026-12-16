@@ -297,7 +297,12 @@ public sealed class TimedCombatEffects : MonoBehaviour
         foreach (GameObject icon in icons)
         {
             SpriteRenderer renderer = icon.GetComponentInChildren<SpriteRenderer>(true);
-            if (renderer != null) spacing = Mathf.Max(spacing, renderer.bounds.size.y * 1.05f);
+            if (renderer != null)
+            {
+                SpriteRenderer actorRenderer = GetComponentInChildren<SpriteRenderer>();
+                if (actorRenderer != null) renderer.sortingOrder = actorRenderer.sortingOrder + iconSortingOrder;
+                spacing = Mathf.Max(spacing, renderer.bounds.size.y * 1.05f);
+            }
         }
         for (int i = 0; i < icons.Count; i++)
         {

@@ -161,3 +161,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   damageFlashDuration: 0.08
+  poisonExplosionPrefab: {fileID: 8736255733641520367, guid: 0e42b4cc0b20a96479f416b7abb77632, type: 3}
+  unstoppableBuffIconPrefab: {fileID: 1276330529839543189, guid: 1ba30511a90063d42845d76c4279e162, type: 3}
+  unstoppableBuffDuration: 3
+  unstoppableBuffIconFrames:
+  - {fileID: 3517764615283457833, guid: 0ac874671b7eae548997316e84b841c1, type: 3}
+  - {fileID: 1539192188, guid: 0ac874671b7eae548997316e84b841c1, type: 3}
+  - {fileID: 1150025766, guid: 0ac874671b7eae548997316e84b841c1, type: 3}
+  - {fileID: -1148804247, guid: 0ac874671b7eae548997316e84b841c1, type: 3}
+  - {fileID: -166571482, guid: 0ac874671b7eae548997316e84b841c1, type: 3}
+  - {fileID: -1633538491, guid: 0ac874671b7eae548997316e84b841c1, type: 3}
+  unstoppableBuffIconFrameRate: 12
+  mushroomDetonationXRange: {x: -4, y: 2}
+  mushroomAttackImpactTime: 0.6

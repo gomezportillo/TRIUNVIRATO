@@ -15,12 +15,14 @@ public sealed class WorldHealthBar : MonoBehaviour
     private float offset;
     private float currentHealth;
     private float maximumHealth;
+    private float actorTopOffset;
 
     public void Initialize(SpriteRenderer actor, float barWidth, float barHeight, float verticalOffset,
         Transform xAnchor = null)
     {
         actorRenderer = actor;
         horizontalAnchor = xAnchor;
+        actorTopOffset = actorRenderer != null ? actorRenderer.bounds.max.y - transform.position.y : 0f;
         width = Mathf.Max(0.01f, barWidth);
         height = Mathf.Max(0.001f, barHeight);
         offset = verticalOffset;
@@ -43,9 +45,10 @@ public sealed class WorldHealthBar : MonoBehaviour
     private void LateUpdate()
     {
         if (barRoot == null || actorRenderer == null) return;
-        Bounds bounds = actorRenderer.bounds;
-        float centerX = horizontalAnchor != null ? horizontalAnchor.position.x : bounds.center.x;
-        barRoot.position = new Vector3(centerX, bounds.max.y + offset, bounds.center.z);
+        background.sortingOrder = actorRenderer.sortingOrder + 20;
+        fill.sortingOrder = actorRenderer.sortingOrder + 21;
+        float centerX = horizontalAnchor != null ? horizontalAnchor.position.x : actorRenderer.bounds.center.x;
+        barRoot.position = new Vector3(centerX, transform.position.y + actorTopOffset + offset, actorRenderer.bounds.center.z);
 
         float parentScaleX = Mathf.Max(0.0001f, Mathf.Abs(barRoot.lossyScale.x));
         float parentScaleY = Mathf.Max(0.0001f, Mathf.Abs(barRoot.lossyScale.y));
