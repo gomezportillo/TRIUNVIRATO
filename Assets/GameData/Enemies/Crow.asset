@@ -33,7 +33,7 @@ MonoBehaviour:
   deathAnimationState: Crow_Death
   attackAnimationState: Crow_Attack
   experienceReward: 18
-  deathSound: {fileID: 0}
+  deathSound: {fileID: 8300000, guid: a4fede6721a2e1645aa59e89ae49c5d2, type: 3}
   healthBarLength: 0.34
   healthBarHeight: 0.035
   healthBarOffset: -0.1

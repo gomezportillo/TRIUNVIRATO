@@ -33,7 +33,7 @@ MonoBehaviour:
   deathAnimationState: FlyingEye_Death
   attackAnimationState: FlyingEye_Attack1
   experienceReward: 22
-  deathSound: {fileID: 0}
+  deathSound: {fileID: 8300000, guid: fdbdf835106c3a04fa116793d38cdc3d, type: 3}
   healthBarLength: 0.42
   healthBarHeight: 0.035
   healthBarOffset: -0.65

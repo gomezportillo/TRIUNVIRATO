@@ -15,7 +15,7 @@ MonoBehaviour:
   id: final-boss
   displayName: Boss Final
   prefab: {fileID: 3421000000000000001, guid: 8310804ef61b0df4f8b6bd960d466f28, type: 3}
-  maximumHealth: 8000
+  maximumHealth: 10000
   additionalHealthPerWave: 0
   healthGrowthPerWave: 0
   movementSpeed: 0.35
@@ -31,7 +31,7 @@ MonoBehaviour:
   walkAnimationState: FinalBoss_Walk
   takeHitAnimationState: FinalBoss_Walk
   deathAnimationState: FinalBoss_Die
-  attackAnimationState: FinalBoss_Walk
+  attackAnimationState: FinalBoss_Attack
   experienceReward: 0
   deathSound: {fileID: 0}
   healthBarLength: 1.5

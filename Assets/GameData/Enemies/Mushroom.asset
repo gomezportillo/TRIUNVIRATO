@@ -33,7 +33,7 @@ MonoBehaviour:
   deathAnimationState: Mushroom_Death
   attackAnimationState: Mushroom_Attack2
   experienceReward: 40
-  deathSound: {fileID: 8300000, guid: ec593acee6d4ec2459b33a157ff80767, type: 3}
+  deathSound: {fileID: 8300000, guid: 4ac7080229b43094cbe51671f54a503f, type: 3}
   healthBarLength: 0.6
   healthBarHeight: 0.035
   healthBarOffset: -0.65
