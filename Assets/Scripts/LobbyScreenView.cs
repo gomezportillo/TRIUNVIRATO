@@ -10,6 +10,7 @@ public sealed class LobbyScreenView : MonoBehaviour
     [SerializeField] private LocalControlServer controlServer;
     [SerializeField] private CanvasGroup visibilityGroup;
     [SerializeField] private Button backButton;
+    [SerializeField] private Button developerModeButton;
 
     [Header("Textos editables en escena")]
     [SerializeField] private Text versionText;
@@ -38,9 +39,28 @@ public sealed class LobbyScreenView : MonoBehaviour
         if (controlServer == null) controlServer = FindAnyObjectByType<LocalControlServer>();
         if (visibilityGroup != null) visibleAlpha = visibilityGroup.alpha;
         if (backButton != null) backButton.onClick.AddListener(ReturnToMainMenu);
+        if (developerModeButton != null) developerModeButton.onClick.AddListener(StartDeveloperMode);
     }
 
     private static void ReturnToMainMenu() => SceneManager.LoadScene("MainMenu");
+
+    public void StartDeveloperMode()
+    {
+        if (game != null && game.Status != TriunviratoGame.MatchStatus.WaitingForPlayers)
+            return;
+
+        if (controlServer != null)
+        {
+            if (controlServer.TryStartDeveloperModeFromLobby()) return;
+        }
+
+        if (game != null && game.TryStartMatch())
+        {
+            Debug.Log("Dev mode: partida iniciada sin esperar a los jugadores ni a una conexión de navegador.", this);
+            return;
+        }
+        Debug.LogError("Dev mode no pudo iniciar la partida. Comprueba que Game esté en estado WaitingForPlayers y que sus héroes estén configurados.", this);
+    }
 
     private void Update()
     {

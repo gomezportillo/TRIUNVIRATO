@@ -41,6 +41,7 @@ public sealed class LocalControlServer : MonoBehaviour
     private TriunviratoGame.MatchStatus observedMatchStatus;
     private bool hasObservedMatchStatus;
     private string developerToken;
+    private bool developerModePendingClaim;
     private TcpListener listener;
     private CancellationTokenSource shutdown;
     private string pagePath;
@@ -834,6 +835,17 @@ public sealed class LocalControlServer : MonoBehaviour
             game.SetHeroRangePreview((ArmyType)session.ObjectiveTabArmyIndex, false);
         session.ObjectiveTabArmyIndex = -1;
         sessionsByClient[clientId] = session;
+        if (developerModePendingClaim && developerToken == null)
+        {
+            if (session.ArmyIndex >= 0 && session.ArmyIndex < armySeats.Length && armySeats[session.ArmyIndex] == session.Token)
+                armySeats[session.ArmyIndex] = null;
+            session.ArmyIndex = -1;
+            session.Developer = true;
+            session.PlayerName = "Desarrollador";
+            developerToken = session.Token;
+            developerModePendingClaim = false;
+            Debug.Log("Modo desarrollador activado desde el Lobby: la primera sesión conectada controla los tres ejércitos.", this);
+        }
         response.selectedArmy = GetArmyName(session.ArmyIndex);
         response.developerMode = session.Developer;
         response.message = "Sesión conectada.";
@@ -1014,6 +1026,32 @@ public sealed class LocalControlServer : MonoBehaviour
         Debug.Log("Modo desarrollador activado: un jugador controla los tres ejércitos.", this);
         message = "Modo desarrollador activado. La partida ha comenzado.";
         return true;
+    }
+
+    public bool TryStartDeveloperModeFromLobby()
+    {
+        if (game == null || game.Status != TriunviratoGame.MatchStatus.WaitingForPlayers)
+            return false;
+
+        foreach (PlayerSession session in sessionsByToken.Values)
+        {
+            if (session == null || !session.Connected) continue;
+            bool started = JoinDeveloper(session, "Desarrollador", out string message);
+            if (!started) status = message;
+            return started;
+        }
+
+        developerModePendingClaim = true;
+        if (game.TryStartMatch())
+        {
+            status = "Partida iniciada en modo desarrollador. Conecta una sesión para controlar los tres ejércitos.";
+            Debug.Log(status, this);
+            return true;
+        }
+
+        developerModePendingClaim = false;
+        status = "No se pudo iniciar la partida en modo desarrollador.";
+        return false;
     }
 
     private void ProcessDisconnect(int clientId)

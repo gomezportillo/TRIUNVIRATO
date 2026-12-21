@@ -334,7 +334,7 @@
         const note = document.createElement('p'); note.className = 'muted';
         note.textContent = 'Daño efectivo; el exceso sobre la vida restante no cuenta. Bosses es un subtotal incluido en las demás categorías y no se suma de nuevo al Total.';
         const table = document.createElement('table'); table.className = 'damage-summary';
-        table.innerHTML = '<thead><tr><th>Ejército</th><th>Héroe</th><th>Torres</th><th>Habilidades</th><th>Bosses</th><th>Total</th></tr></thead>';
+        table.innerHTML = '<thead><tr><th>Ejército</th><th>Nivel</th><th>Héroe</th><th>Torres</th><th>Habilidades</th><th>Bosses</th><th>Total</th></tr></thead>';
         const tableWrap = document.createElement('div'); tableWrap.className = 'damage-summary-wrap'; tableWrap.tabIndex = 0;
         tableWrap.setAttribute('aria-label', 'Resumen de daño; desplázate horizontalmente para ver todas las columnas');
         const body = document.createElement('tbody');
@@ -347,7 +347,15 @@
           const row = document.createElement('tr');
           const nameCell = document.createElement('th'); nameCell.scope = 'row'; nameCell.textContent = armyLabel(army.army); row.append(nameCell);
           const bossDamage = army.damageToBosses || 0;
-          for (const value of [...values.map(v => damageFormat.format(v)), damageFormat.format(bossDamage), damageFormat.format(values.reduce((a, b) => a + b, 0))]) {
+          const summaryValues = [
+            String(army.level || 1),
+            damageFormat.format(values[0]),
+            damageFormat.format(values[1]),
+            damageFormat.format(values[2]),
+            damageFormat.format(bossDamage),
+            damageFormat.format(values.reduce((a, b) => a + b, 0))
+          ];
+          for (const value of summaryValues) {
             const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
           }
           body.append(row);

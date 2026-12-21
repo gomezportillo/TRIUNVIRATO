@@ -52,7 +52,8 @@ public class Enemy : MonoBehaviour
     private Transform center;
     private FinalBossState finalBossState;
     private int finalBossWalkHash, finalBossFlyHash, finalBossDieHash;
-    private float bossStateTimer, bossTransformDuration, phaseTransitionStartY, bossCastleAttackTimer;
+    private float bossStateTimer, bossTransformDuration, phaseTransitionStartY, bossCastleAttackTimer, bossAttackElapsed;
+    private bool bossPortalSpawned;
     private float initialBossY, finalDeathStartY;
     private bool bossVictoryReported;
     private bool bossAtCastle;
@@ -82,6 +83,7 @@ public class Enemy : MonoBehaviour
     [SerializeField, Tooltip("Orden base del sprite de enemigos. Se ajusta según su coordenada Y.")] private int depthSortingOrderBase = 10;
     [SerializeField, Min(0f), Tooltip("Cuántos niveles de sortingOrder cambia por unidad de Y.")] private float depthSortingOrderPerUnit = 20f;
     [SerializeField, Min(0f), Tooltip("Altura visual que se resta a los voladores para ordenar su profundidad respecto al suelo.")] private float flyingDepthHeightOffset = 2f;
+    [SerializeField, Min(0f), Tooltip("Ajuste de profundidad para Cthulu en la fase voladora; compensa su subida visual.")] private float finalBossFlyingDepthHeightOffset = 1f;
 
     public bool IsDead => isDead || finalBossState == FinalBossState.Phase1Death || finalBossState == FinalBossState.Transforming || finalBossState == FinalBossState.FinalDeathFalling || finalBossState == FinalBossState.FinalDeath || finalBossState == FinalBossState.Victory;
     public bool IsBoss => isBoss;
@@ -165,7 +167,8 @@ public class Enemy : MonoBehaviour
     private void UpdateDepthSortingOrder()
     {
         if (actorRenderer == null) return;
-        float depthY = transform.position.y - (IsFlying ? flyingDepthHeightOffset : 0f);
+        float flyingOffset = IsFlying ? (IsFinalBoss ? finalBossFlyingDepthHeightOffset : flyingDepthHeightOffset) : 0f;
+        float depthY = transform.position.y - flyingOffset;
         actorRenderer.sortingOrder = depthSortingOrderBase - Mathf.RoundToInt(depthY * depthSortingOrderPerUnit);
     }
 
@@ -217,6 +220,8 @@ public class Enemy : MonoBehaviour
         deathFallbackTimer = config.DeathAnimationFallbackSeconds;
         if (config.IsFinalBoss) PlayFinalBossState(finalBossWalkHash);
         else PlayState(IdleState, 1f);
+        if (config.IsFinalBoss && config.FinalBossEntranceSound != null)
+            StartCoroutine(PlayFinalBossEntranceSound(config.FinalBossEntranceSound, config.FinalBossEntranceSoundDelay));
         if (config.Id == "enemy-mushroom")
         {
             mushroomDetonationPending = true;
@@ -579,9 +584,19 @@ public class Enemy : MonoBehaviour
         if (finalBossState == FinalBossState.PortalOpening)
         {
             bossStateTimer -= deltaTime;
-            if (bossStateTimer <= 0f)
+            bossAttackElapsed += deltaTime;
+            if (!bossPortalSpawned && bossAttackElapsed >= config.FinalBossPortalAppearDelay)
             {
                 SpawnFinalBossPortal(pendingBringerPortal);
+                bossPortalSpawned = true;
+            }
+            if (bossStateTimer <= 0f)
+            {
+                if (!bossPortalSpawned)
+                {
+                    SpawnFinalBossPortal(pendingBringerPortal);
+                    bossPortalSpawned = true;
+                }
                 finalBossState = pendingBringerPortal ? FinalBossState.PortalTwo : FinalBossState.PortalOne;
                 PlayFinalBossState(IdleState);
             }
@@ -733,7 +748,15 @@ public class Enemy : MonoBehaviour
         pendingBringerPortal = bringers;
         int attackOneState = Animator.StringToHash("Cthulu_Attack_1");
         bossStateTimer = Mathf.Max(0.1f, GetClipLength(attackOneState, "Cthulu_Attack_1", 1f));
+        bossAttackElapsed = 0f;
+        bossPortalSpawned = false;
         PlayFinalBossState(attackOneState);
+    }
+
+    private System.Collections.IEnumerator PlayFinalBossEntranceSound(AudioClip clip, float delay)
+    {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        if (this != null && !IsDead) GameSoundManager.Instance?.PlayEnemyEntrance(clip);
     }
 
     private void SpawnFinalBossPortal(bool bringers)

@@ -43,8 +43,11 @@ public sealed class EnemyConfig : ScriptableObject
     [SerializeField] private string finalBossTransformState = "FinalBoss_Transform";
     [SerializeField] private string finalBossFlyState = "FinalBoss_Fly";
     [SerializeField] private string finalBossDieState = "FinalBoss_Die";
+    [SerializeField] private AudioClip finalBossEntranceSound;
+    [SerializeField, Min(0f)] private float finalBossEntranceSoundDelay = 2f;
     [SerializeField] private float finalBossIntroX = 7f;
     [SerializeField, Min(0f)] private float finalBossIntroIdleDuration = 2f;
+    [SerializeField, Min(0f), Tooltip("Tiempo desde que empieza Cthulu_Attack_1 hasta que aparece el portal, en segundos.")] private float finalBossPortalAppearDelay = 0.1f;
     [SerializeField] private GameObject finalBossPortalPrefab;
     [SerializeField] private EnemyConfig finalBossGoblinConfig;
     [SerializeField] private EnemyConfig finalBossSkeletonConfig;
@@ -81,8 +84,11 @@ public sealed class EnemyConfig : ScriptableObject
     public string FinalBossTransformState => finalBossTransformState;
     public string FinalBossFlyState => finalBossFlyState;
     public string FinalBossDieState => finalBossDieState;
+    public AudioClip FinalBossEntranceSound => finalBossEntranceSound;
+    public float FinalBossEntranceSoundDelay => finalBossEntranceSoundDelay;
     public float FinalBossIntroX => finalBossIntroX;
     public float FinalBossIntroIdleDuration => finalBossIntroIdleDuration;
+    public float FinalBossPortalAppearDelay => finalBossPortalAppearDelay;
     public GameObject FinalBossPortalPrefab => finalBossPortalPrefab;
     public EnemyConfig FinalBossGoblinConfig => finalBossGoblinConfig;
     public EnemyConfig FinalBossSkeletonConfig => finalBossSkeletonConfig;

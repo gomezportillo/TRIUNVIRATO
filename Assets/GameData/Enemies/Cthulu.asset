@@ -43,16 +43,19 @@ MonoBehaviour:
   finalBossTransformState: Cthulu_Die
   finalBossFlyState: Cthulu_Fly
   finalBossDieState: Cthulu_Die
+  finalBossEntranceSound: {fileID: 8300000, guid: 92a4d10f13564d94884711d9152e61bc, type: 3}
+  finalBossEntranceSoundDelay: 0.8
   finalBossIntroX: -7
-  finalBossIntroIdleDuration: 4
+  finalBossIntroIdleDuration: 4.5
+  finalBossPortalAppearDelay: 0.45
   finalBossPortalPrefab: {fileID: 8529138362638684115, guid: 788e49516c7e69e49b69a52e8596c35c, type: 3}
   finalBossGoblinConfig: {fileID: 11400000, guid: 2d72d9af91bf4559a3a726881f27ab6c, type: 2}
   finalBossSkeletonConfig: {fileID: 11400000, guid: b15f0c26e01943f59de2e35d817a0005, type: 2}
-  finalBossFirstPortalEnemyCount: 30
-  finalBossFirstPortalSpawnInterval: 0.5
+  finalBossFirstPortalEnemyCount: 40
+  finalBossFirstPortalSpawnInterval: 0.6
   finalBossBringerConfig: {fileID: 11400000, guid: d71c57cf79244fdfaa8d372348a69f04, type: 2}
   finalBossSecondPortalEnemyCount: 3
   finalBossSecondPortalSpawnInterval: 1
   finalBossPortalForwardOffset: 1
-  finalBossPhaseTwoHealth: 8000
-  finalBossPhaseTwoSpeed: 0.3
+  finalBossPhaseTwoHealth: 10000
+  finalBossPhaseTwoSpeed: 0.35

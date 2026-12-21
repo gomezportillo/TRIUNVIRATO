@@ -190,6 +190,7 @@ public sealed class GameSoundManager : MonoBehaviour
 
     public void PlaySkeletonDeath() => PlayEffect(skeletonDeath, skeletonDeathVolume);
     public void PlayEnemyDeath(AudioClip clip) => PlayEffect(clip != null ? clip : skeletonDeath, skeletonDeathVolume);
+    public void PlayEnemyEntrance(AudioClip clip) => PlayEffect(clip, skeletonDeathVolume);
     public void PlayNightHowl(AudioClip clip, float volume) => PlayEffect(clip, effectsVolume * Mathf.Clamp01(volume));
     public void PlayDefeat() => PlayEffect(defeat, defeatVolume);
     public void PlayVictory() => PlayEffect(victory, victoryVolume);
