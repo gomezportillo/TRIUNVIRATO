@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b15f0c26e01943f59de2e35d817a0001, type: 3}
+  m_Name: Cthulu
+  m_EditorClassIdentifier: 
+  id: final-boss
+  displayName: Cthulu
+  prefab: {fileID: 6765796512699655248, guid: 0e5c70b5c9f5d524b863d4f690dbcc59, type: 3}
+  maximumHealth: 20000
+  additionalHealthPerWave: 0
+  healthGrowthPerWave: 0
+  movementSpeed: 0.2
+  slowPercentage: 50
+  slowDuration: 0.15
+  speedGrowthPerWave: 0
+  maximumSpeedMultiplier: 1
+  castleDamagePerAttack: 20
+  castleAttackInterval: 2.5
+  initialIdleDuration: 0
+  visualScale: 1.1
+  idleAnimationState: Cthulu_Idle
+  walkAnimationState: Cthulu_Run
+  takeHitAnimationState: Cthulu_Hit
+  deathAnimationState: Cthulu_Die
+  attackAnimationState: Cthulu_Attack_2
+  experienceReward: 0
+  deathSound: {fileID: 0}
+  healthBarLength: 1.5
+  healthBarHeight: 0.05
+  healthBarOffset: -0.3
+  deathAnimationFallbackSeconds: 2
+  finalBoss: 1
+  finalBossWalkState: Cthulu_Run
+  finalBossTransformState: Cthulu_Die
+  finalBossFlyState: Cthulu_Fly
+  finalBossDieState: Cthulu_Die
+  finalBossIntroX: -7
+  finalBossIntroIdleDuration: 4
+  finalBossPortalPrefab: {fileID: 8529138362638684115, guid: 788e49516c7e69e49b69a52e8596c35c, type: 3}
+  finalBossGoblinConfig: {fileID: 11400000, guid: 2d72d9af91bf4559a3a726881f27ab6c, type: 2}
+  finalBossSkeletonConfig: {fileID: 11400000, guid: b15f0c26e01943f59de2e35d817a0005, type: 2}
+  finalBossFirstPortalEnemyCount: 30
+  finalBossFirstPortalSpawnInterval: 0.5
+  finalBossBringerConfig: {fileID: 11400000, guid: d71c57cf79244fdfaa8d372348a69f04, type: 2}
+  finalBossSecondPortalEnemyCount: 3
+  finalBossSecondPortalSpawnInterval: 1
+  finalBossPortalForwardOffset: 1
+  finalBossPhaseTwoHealth: 8000
+  finalBossPhaseTwoSpeed: 0.3

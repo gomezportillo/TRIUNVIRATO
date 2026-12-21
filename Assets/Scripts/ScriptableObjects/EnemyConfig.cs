@@ -43,6 +43,19 @@ public sealed class EnemyConfig : ScriptableObject
     [SerializeField] private string finalBossTransformState = "FinalBoss_Transform";
     [SerializeField] private string finalBossFlyState = "FinalBoss_Fly";
     [SerializeField] private string finalBossDieState = "FinalBoss_Die";
+    [SerializeField] private float finalBossIntroX = 7f;
+    [SerializeField, Min(0f)] private float finalBossIntroIdleDuration = 2f;
+    [SerializeField] private GameObject finalBossPortalPrefab;
+    [SerializeField] private EnemyConfig finalBossGoblinConfig;
+    [SerializeField] private EnemyConfig finalBossSkeletonConfig;
+    [SerializeField, Min(0)] private int finalBossFirstPortalEnemyCount = 30;
+    [SerializeField, Min(0f)] private float finalBossFirstPortalSpawnInterval = 0.5f;
+    [SerializeField] private EnemyConfig finalBossBringerConfig;
+    [SerializeField, Min(0)] private int finalBossSecondPortalEnemyCount = 3;
+    [SerializeField, Min(0f)] private float finalBossSecondPortalSpawnInterval = 1f;
+    [SerializeField, Min(0f)] private float finalBossPortalForwardOffset = 1.5f;
+    [SerializeField, Min(0.1f)] private float finalBossPhaseTwoHealth = 10000f;
+    [SerializeField, Min(0f)] private float finalBossPhaseTwoSpeed = 0.3f;
 
     public string Id => id;
     public string DisplayName => displayName;
@@ -68,6 +81,19 @@ public sealed class EnemyConfig : ScriptableObject
     public string FinalBossTransformState => finalBossTransformState;
     public string FinalBossFlyState => finalBossFlyState;
     public string FinalBossDieState => finalBossDieState;
+    public float FinalBossIntroX => finalBossIntroX;
+    public float FinalBossIntroIdleDuration => finalBossIntroIdleDuration;
+    public GameObject FinalBossPortalPrefab => finalBossPortalPrefab;
+    public EnemyConfig FinalBossGoblinConfig => finalBossGoblinConfig;
+    public EnemyConfig FinalBossSkeletonConfig => finalBossSkeletonConfig;
+    public int FinalBossFirstPortalEnemyCount => finalBossFirstPortalEnemyCount;
+    public float FinalBossFirstPortalSpawnInterval => finalBossFirstPortalSpawnInterval;
+    public EnemyConfig FinalBossBringerConfig => finalBossBringerConfig;
+    public int FinalBossSecondPortalEnemyCount => finalBossSecondPortalEnemyCount;
+    public float FinalBossSecondPortalSpawnInterval => finalBossSecondPortalSpawnInterval;
+    public float FinalBossPortalForwardOffset => finalBossPortalForwardOffset;
+    public float FinalBossPhaseTwoHealth => finalBossPhaseTwoHealth;
+    public float FinalBossPhaseTwoSpeed => finalBossPhaseTwoSpeed;
 
     public float GetMaximumHealth(int wave)
     {

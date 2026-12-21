@@ -46,7 +46,8 @@ public sealed class TriunviratoGame : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float flyingEnemyChance = 1f / 3f;
     [SerializeField] private EnemyConfig bossConfig;
     [SerializeField] private EnemyConfig finalBossConfig;
-    [SerializeField, Min(0f)] private float finalBossSpawnDelay = 3f;
+    [SerializeField] private AudioClip finalBossTheme;
+    [SerializeField, Min(0f)] private float finalBossSpawnDelay = 2f;
     [Header("Oleadas nocturnas")]
     [SerializeField] private EnemyConfig nightEnemyConfig;
     [SerializeField] private EnemyConfig nightBossConfig;
@@ -414,6 +415,30 @@ public sealed class TriunviratoGame : MonoBehaviour
         {
             if (keyboard.oKey.wasPressedThisFrame)
                 ForceStartNextWaveForDebug();
+
+            if (keyboard.fKey.wasPressedThisFrame && matchStatus == MatchStatus.InProgress && !finished)
+            {
+                Enemy activeFinalBoss = FindActiveFinalBoss();
+                if (activeFinalBoss != null && activeFinalBoss.DebugCancelFirstPortal())
+                {
+                    StateRevision++;
+                }
+                else if (activeFinalBoss != null && activeFinalBoss.DebugAdvanceFinalBossHealth())
+                {
+                    if (finalBossIntroCoroutine != null) StopCoroutine(finalBossIntroCoroutine);
+                    finalBossIntroCoroutine = null;
+                    finalBossIntroLock = false;
+                }
+                else if (activeFinalBoss == null)
+                {
+                    if (finalBossIntroCoroutine != null) StopCoroutine(finalBossIntroCoroutine);
+                    finalBossIntroCoroutine = null;
+                    finalBossIntroLock = false;
+                    PrepareFinalWaveDebugBuild();
+                    wave = 29;
+                    ForceStartNextWaveForDebug();
+                }
+            }
 
             if (keyboard.nKey.wasPressedThisFrame)
                 ForceLevelUpAllHeroesForDebug();
@@ -943,6 +968,49 @@ public sealed class TriunviratoGame : MonoBehaviour
         Debug.Log("Depuración: Tierra, Aire y Mar subieron un nivel.", this);
     }
 
+    private void PrepareFinalWaveDebugBuild()
+    {
+        UpgradeCatalog.Definition damage = upgradeCatalog != null ? upgradeCatalog.Find("hero_damage") : null;
+        UpgradeCatalog.Definition range = upgradeCatalog != null ? upgradeCatalog.Find("hero_range") : null;
+        UpgradeCatalog.Definition attackSpeed = upgradeCatalog != null ? upgradeCatalog.Find("hero_speed") : null;
+
+        for (int i = 0; i < 3; i++)
+        {
+            ArmyType army = (ArmyType)i;
+            levels[i] = 30;
+            experience[i] = 0f;
+            experienceRemainders[i] = 0f;
+            queuedUpgradeOffers[i].Clear();
+            queuedBossOffers[i].Clear();
+            upgradeOfferSelectableAt[i] = 0f;
+
+            heroUpgradeMultipliers[i] = 1f;
+            heroDamageFixedBonus[i] = 0f;
+            heroRangeMultipliers[i] = 1f;
+            heroRangeFixedBonus[i] = 0f;
+            heroSpeedMultipliers[i] = 1f;
+            heroAttackRateFixedBonus[i] = 0f;
+            ApplyDebugUpgradeStacks(army, damage, 15);
+            ApplyDebugUpgradeStacks(army, range, 5);
+            ApplyDebugUpgradeStacks(army, attackSpeed, 10);
+        }
+
+        StateRevision++;
+        Debug.Log("Depuración: héroes preparados para oleada 30 (nivel 30; 15 daño, 5 rango, 10 velocidad).", this);
+    }
+
+    private void ApplyDebugUpgradeStacks(ArmyType army, UpgradeCatalog.Definition definition, int count)
+    {
+        if (definition == null)
+        {
+            Debug.LogWarning("No se encontró una mejora necesaria para preparar la oleada 30 en UpgradeCatalog.", this);
+            return;
+        }
+
+        float effect = UpgradeCatalog.GetOfferEffect(definition, 1);
+        for (int i = 0; i < count; i++) ApplyUpgradeEffect(army, definition, effect);
+    }
+
     private void PlayLevelUpEffect(ArmyType army)
     {
         GameSoundManager.Instance?.PlayLevelUp();
@@ -1199,6 +1267,7 @@ public sealed class TriunviratoGame : MonoBehaviour
             remainingToSpawn = 0;
             waveInProgress = true;
             finalBossIntroLock = true;
+            GameSoundManager.Instance?.StopThemeImmediately();
             BeginRedSunFlareMovement();
             TransitionToMap(finalBossMap);
             finalBossIntroCoroutine = StartCoroutine(BeginFinalBossAfterTransition());
@@ -1224,10 +1293,30 @@ public sealed class TriunviratoGame : MonoBehaviour
             if (!paused) remaining -= Time.deltaTime;
             yield return null;
         }
+        Enemy boss = null;
         if (!finished && finalBossConfig != null && finalBossConfig.Prefab != null)
-            SpawnConfiguredEnemy(finalBossConfig, true);
-        finalBossIntroLock = false;
+            boss = SpawnConfiguredEnemy(finalBossConfig, true);
+        while (!finished && boss != null && !boss.FinalBossIntroComplete)
+        {
+            if (!paused) boss.Tick(Time.deltaTime, castleTarget.position);
+            yield return null;
+        }
+        if (boss == null) finalBossIntroLock = false;
         finalBossIntroCoroutine = null;
+    }
+
+    internal void FinalBossCombatStarted()
+    {
+        GameSoundManager.Instance?.PlayThemeTrack(finalBossTheme);
+        finalBossIntroLock = false;
+    }
+
+    internal Enemy SpawnFinalBossMinion(EnemyConfig config, Vector3 position)
+    {
+        if (config == null || config.Prefab == null || finished) return null;
+        Enemy spawned = SpawnConfiguredEnemy(config, false, position);
+        if (spawned != null) spawned.transform.position = position;
+        return spawned;
     }
 
     internal void FinalBossVictory() => EndMatch(true);
@@ -1946,6 +2035,14 @@ public sealed class TriunviratoGame : MonoBehaviour
         return best;
     }
 
+    private Enemy FindActiveFinalBoss()
+    {
+        foreach (Enemy enemy in enemies)
+            if (enemy != null && enemy.IsFinalBoss)
+                return enemy;
+        return null;
+    }
+
     private void PlaySpecialAttackAnimation(Defender defender)
     {
         if (defender.Animator == null || defender.Animator.runtimeAnimatorController == null)
@@ -2467,11 +2564,12 @@ public sealed class TriunviratoGame : MonoBehaviour
         SpawnConfiguredEnemy(selectedConfig, isBoss, spawnPosition);
     }
 
-    private void SpawnConfiguredEnemy(EnemyConfig selectedConfig, bool isBoss, Vector3? position = null)
+    private Enemy SpawnConfiguredEnemy(EnemyConfig selectedConfig, bool isBoss, Vector3? position = null)
     {
+        if (selectedConfig == null || selectedConfig.Prefab == null) return null;
         Vector3 spawnPosition = position ?? enemySpawner.position;
         if (selectedConfig.IsFinalBoss)
-            spawnPosition.y = 0.85f;
+            spawnPosition.y = 0f;
         Enemy enemy = Instantiate(selectedConfig.Prefab, spawnPosition, Quaternion.identity);
         enemy.name = selectedConfig.DisplayName;
         enemy.transform.localScale = Vector3.one * selectedConfig.VisualScale;
@@ -2479,6 +2577,7 @@ public sealed class TriunviratoGame : MonoBehaviour
         enemies.Add(enemy);
         // Refresh client-side ability availability when enemies first enter the map.
         StateRevision++;
+        return enemy;
     }
 
     private RuntimeAnimatorController SelectWolfColorController(EnemyConfig config)

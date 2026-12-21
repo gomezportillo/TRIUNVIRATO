@@ -1865,8 +1865,9 @@ MonoBehaviour:
   flyingEnemyStartWave: 6
   flyingEnemyChance: 0.33333334
   bossConfig: {fileID: 11400000, guid: d71c57cf79244fdfaa8d372348a69f04, type: 2}
-  finalBossConfig: {fileID: 11400000, guid: d1111111111111111111111111111111, type: 2}
-  finalBossSpawnDelay: 3
+  finalBossConfig: {fileID: 11400000, guid: 6cc5db87a3ee45f6ba8ab3025e34a681, type: 2}
+  finalBossTheme: {fileID: 8300000, guid: fcc5b18fc52bd2641917a17e5bcbb006, type: 3}
+  finalBossSpawnDelay: 2
   nightEnemyConfig: {fileID: 11400000, guid: 0a7b836c7257469ea04f3280f10ae101, type: 2}
   nightBossConfig: {fileID: 11400000, guid: a8383cedcc344f26a02c5df9b11c00d3, type: 2}
   nightMapOverlay: {fileID: 1041995583}
@@ -2244,7 +2245,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!212 &515665400
 SpriteRenderer:
   serializedVersion: 3
@@ -2548,7 +2549,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "El castillo ha ca\xEDdo"
+  m_Text: "EL CASTILLO HA CA\xCDDO"
 --- !u!222 &636567038
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5955,7 +5956,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1014634380
 Transform:
   m_ObjectHideFlags: 0
@@ -6021,7 +6022,7 @@ SpriteRenderer:
   m_SortingOrder: -7
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 6d76eff2bb6903e4c8efe76a6dee90ee, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -6414,7 +6415,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1119730184
 Transform:
   m_ObjectHideFlags: 0
@@ -7396,7 +7397,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: HAS DEFENDIDO LA CAPITAL
+  m_Text: HAS DEFENDIDO EL CASTILLO
 --- !u!222 &1291577562
 CanvasRenderer:
   m_ObjectHideFlags: 0

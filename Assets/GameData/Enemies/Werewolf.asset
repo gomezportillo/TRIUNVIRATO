@@ -35,7 +35,7 @@ MonoBehaviour:
   experienceReward: 100
   deathSound: {fileID: 8300000, guid: c3d0bf1443cc4884e8decffd501a647b, type: 3}
   healthBarLength: 0.8
-  healthBarHeight: 0.045
+  healthBarHeight: 0.04
   healthBarOffset: -0.1
   deathAnimationFallbackSeconds: 1.3
   finalBoss: 0
@@ -43,3 +43,15 @@ MonoBehaviour:
   finalBossTransformState: FinalBoss_Transform
   finalBossFlyState: FinalBoss_Fly
   finalBossDieState: FinalBoss_Die
+  finalBossIntroX: 7
+  finalBossIntroIdleDuration: 2
+  finalBossPortalPrefab: {fileID: 0}
+  finalBossGoblinConfig: {fileID: 0}
+  finalBossSkeletonConfig: {fileID: 0}
+  finalBossFirstPortalEnemyCount: 30
+  finalBossBringerConfig: {fileID: 0}
+  finalBossSecondPortalEnemyCount: 3
+  finalBossSecondPortalSpawnInterval: 1
+  finalBossPortalForwardOffset: 1.5
+  finalBossPhaseTwoHealth: 10000
+  finalBossPhaseTwoSpeed: 0.3

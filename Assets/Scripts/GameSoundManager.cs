@@ -102,6 +102,16 @@ public sealed class GameSoundManager : MonoBehaviour
         themeFadeCoroutine = StartCoroutine(FadeTheme(Mathf.Max(0.01f, duration)));
     }
 
+    public void StopThemeImmediately()
+    {
+        if (themeFadeCoroutine != null) StopCoroutine(themeFadeCoroutine);
+        themeFadeCoroutine = null;
+        playNextThemeAfterFade = false;
+        if (themeSource != null) themeSource.Stop();
+    }
+
+    public void PlayThemeTrack(AudioClip clip) => PlayTheme(clip);
+
     public void PlayNextMatchTheme()
     {
         if (themeSource == null)
