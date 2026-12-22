@@ -87,7 +87,12 @@
     .final-screen { border: 1px solid #475569; border-radius: 16px; padding: 16px; background: #121c2c; }
     .final-screen h2 { margin-top: 0; }
     .final-votes { font-weight: 800; color: #cbd5e1; }
-    .lobby-actions { display: grid; gap: 2px; }
+    .lobby-actions { display: grid; gap: 9px; }
+    #reconnectLobby { margin-top: 12px; }
+    #developer { margin-top: 22px; }
+    .lobby-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr); gap: 8px; }
+    .bot-button { color: #f8fafc; background: #334155; border: 1px solid #64748b; }
+    .bot-button.is-bot { background: #7f1d1d; border-color: #ef4444; }
     .player-name-field { display: grid; gap: 6px; margin: 14px 0 18px; color: #cbd5e1; font-size: .92rem; font-weight: 650; }
     .player-name-field input { width: 100%; min-height: 46px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; background: #fff; color: #111827; font: inherit; }
     .player-name-field input::placeholder { color: #64748b; opacity: 1; }
@@ -98,24 +103,23 @@
 <body>
   <main>
     <h1>TRIUNVIRATO</h1>
-    <p class="intro">Control cooperativo de la partida</p>
+    <p class="intro">App para controlar la partida</p>
     <div id="connection" data-state="disconnected" role="status">Desconectado de Unity</div>
     <div id="result" role="status" aria-live="polite">Conectando con la partida…</div>
 
     <section id="lobby">
-      <h2>Sala de espera</h2>
-      <p id="lobby-message">Conéctate para elegir un ejército.</p>
-      <div id="seats" aria-label="Estado de las plazas"></div>
-      <label class="player-name-field" for="player-name">Tu nombre (opcional, máximo 24 caracteres)
+      <label class="player-name-field" for="player-name">Tu nombre
         <input id="player-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Nombre visible durante la partida">
       </label>
+      <h2>Sala de espera</h2>
+      <p id="lobby-message">Elige una plaza libre. La partida empieza cuando se ocupen las 3.</p>
       <div class="lobby-actions">
-        <button class="green choose-army" data-army="tierra" disabled>Elegir Tierra</button>
-        <button class="red choose-army" data-army="aire" disabled>Elegir Aire</button>
-        <button class="blue choose-army" data-army="mar" disabled>Elegir Mar</button>
-        <button id="developer" class="neutral" disabled>Entrar en modo desarrollador</button>
+        <div class="lobby-row"><button class="red choose-army" data-army="aire" disabled>Unirse como Aire</button><button class="bot-button" data-bot-army="aire" disabled>Bot 🤖</button></div>
+        <div class="lobby-row"><button class="green choose-army" data-army="tierra" disabled>Unirse como Tierra</button><button class="bot-button" data-bot-army="tierra" disabled>Bot 🤖</button></div>
+        <div class="lobby-row"><button class="blue choose-army" data-army="mar" disabled>Unirse como Mar</button><button class="bot-button" data-bot-army="mar" disabled>Bot 🤖</button></div>
       </div>
-      <button id="reconnectLobby" class="secondary">Conectar / volver a conectar</button>
+      <button id="reconnectLobby" class="secondary">Volver a conectarse</button>
+      <button id="developer" class="neutral" disabled>Entrar en modo desarrollador</button>
     </section>
 
     <section id="control" hidden>
@@ -146,7 +150,6 @@
       const lobby = document.getElementById('lobby');
       const control = document.getElementById('control');
       const lobbyMessage = document.getElementById('lobby-message');
-      const seatsElement = document.getElementById('seats');
       const content = document.getElementById('section-content');
       const pauseControls = document.getElementById('pause-controls');
       const pauseReadyCount = document.getElementById('pause-ready-count');
@@ -155,6 +158,7 @@
       const developerButton = document.getElementById('developer');
       const playerNameInput = document.getElementById('player-name');
       const chooseButtons = [...document.querySelectorAll('.choose-army')];
+      const botButtons = [...document.querySelectorAll('[data-bot-army]')];
       const tabs = [...document.querySelectorAll('[data-tab]')];
       const sectionButtons = [...document.querySelectorAll('[data-view]')];
       const names = { tierra: 'Tierra', aire: 'Aire', mar: 'Mar' };
@@ -269,20 +273,19 @@
       }
       function renderSeats() {
         if (!state || !Array.isArray(state.seats)) return;
-        seatsElement.replaceChildren(...state.seats.map(seat => {
-          const row = document.createElement('div'); row.className = 'seat';
-          const name = document.createElement('span'); name.className = 'seat-name';
-          name.textContent = `${armyIcon(seat.army)} ${armyLabel(seat.army)}`;
-          const status = document.createElement('span'); status.className = 'seat-state';
-          status.textContent = seat.selectedByMe ? 'Tu plaza' : seat.status === 'occupied' ?
-            (seat.connected ? 'Ocupada' : 'Reservada') : 'Libre';
-          row.append(name, status); return row;
-        }));
         chooseButtons.forEach(button => {
           const seat = state.seats.find(item => item.army === button.dataset.army);
-          const mine = seat && seat.selectedByMe, free = seat && seat.status === 'free';
+          const mine = seat && seat.selectedByMe;
+          const free = seat && seat.status === 'free';
           button.disabled = !connected || !sessionReady || state.status !== 'WaitingForPlayers' || developerMode || (!free && !mine);
-          button.textContent = mine ? `Seleccionado · ${names[button.dataset.army]}` : `Elegir ${names[button.dataset.army]}`;
+          button.textContent = mine ? `Seleccionado · ${names[button.dataset.army]}` : free ? `Unirse como ${names[button.dataset.army]}` : seat && seat.status === 'bot' ? 'Ejército controlado por un bot' : 'Ejército ya elegido';
+        });
+        botButtons.forEach(button => {
+          const seat = state.seats.find(item => item.army === button.dataset.botArmy);
+          const isBot = seat && seat.status === 'bot';
+          button.classList.toggle('is-bot', !!isBot);
+          button.textContent = isBot ? 'Liberar bot' : 'Bot 🤖';
+          button.disabled = !connected || !sessionReady || state.status !== 'WaitingForPlayers' || developerMode || (!isBot && seat && seat.status !== 'free');
         });
         developerButton.disabled = !connected || !sessionReady || state.status !== 'WaitingForPlayers' || !state.developerAvailable || developerMode;
       }
@@ -362,7 +365,7 @@
         }
         table.append(body); tableWrap.append(table);
         const votes = document.createElement('p'); votes.className = 'final-votes';
-        votes.textContent = `Reinicios confirmados: ${state.restartRequestCount || 0} / 3`;
+        votes.textContent = `Reinicios confirmados: ${state.restartRequestCount || 0} / ${state.requiredVoteCount ?? 3}`;
         const ownArmy = state.armies.find(item => item.army === state.selectedArmy);
         const button = document.createElement('button'); button.className = 'green';
         const alreadyVoted = !!(ownArmy && ownArmy.restartRequested);
@@ -550,7 +553,7 @@
         if (!inMatch) {
           control.hidden = true; lobby.hidden = false;
           lobbyMessage.textContent = state.status === 'WaitingForPlayers'
-            ? 'Elige una plaza libre. La partida empieza al ocupar Tierra, Aire y Agua.' : 'Esperando a Unity…';
+            ? 'Elige una plaza libre. La partida empieza cuando se ocupen las 3.' : 'Esperando a Unity…';
           return;
         }
         lobby.hidden = true; control.hidden = false;
@@ -624,7 +627,7 @@
         if (!visible) return;
         const paused = !!state.paused;
         const ready = !!ownArmy.readyRequested;
-        pauseReadyCount.textContent = `Jugadores listos ${state.readyPlayerCount || 0}/3`;
+        pauseReadyCount.textContent = `Jugadores listos ${state.readyPlayerCount || 0}/${state.requiredVoteCount ?? 3}`;
         pauseVoteButton.textContent = ready
           ? (paused ? 'CONTINUACIÓN SOLICITADA ✓' : 'PAUSA SOLICITADA ✓')
           : (paused ? 'SOLICITAR CONTINUAR' : 'SOLICITAR PAUSA');
@@ -670,6 +673,7 @@
       }
       playerNameInput.addEventListener('input', () => { playerNameInput.dataset.edited = 'true'; });
       chooseButtons.forEach(button => button.addEventListener('click', () => request({ type: 'selectArmy', army: button.dataset.army, playerName: playerNameInput.value.trim().slice(0, 24) })));
+      botButtons.forEach(button => button.addEventListener('click', () => request({ type: 'toggleBot', army: button.dataset.botArmy })));
       developerButton.addEventListener('click', () => request({ type: 'joinDeveloper', playerName: playerNameInput.value.trim().slice(0, 24) }));
       tabs.forEach(tab => tab.addEventListener('click', () => { if (developerMode) { selectedPanel = tab.dataset.tab; renderPanel(); } }));
       sectionButtons.forEach(button => button.addEventListener('click', () => {

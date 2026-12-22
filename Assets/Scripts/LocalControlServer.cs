@@ -18,6 +18,8 @@ public sealed class LocalControlServer : MonoBehaviour
     private const string WebSocketGuid = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
     private const int MaxHeaderBytes = 8192;
     private const int MaxMessageBytes = 2048;
+    private const string BotSeatToken = "__BOT__";
+    private const float BotThinkInterval = 0.5f;
     public const int MaximumPlayerNameLength = 24;
 
     [SerializeField, Min(1)] private int port = 2468;
@@ -53,6 +55,7 @@ public sealed class LocalControlServer : MonoBehaviour
     private int observedGameRevision = -1;
     private int outgoingStateRevision;
     private float nextSpecialCooldownPublishTime;
+    private float nextBotThinkTime;
 
     public bool IsDeveloperMode => developerToken != null;
     public string StatusText => status;
@@ -118,6 +121,7 @@ public sealed class LocalControlServer : MonoBehaviour
         public int currentWave;
         public bool waveInProgress;
         public int restartRequestCount;
+        public int requiredVoteCount;
         public bool paused;
         public int readyPlayerCount;
         public SeatState[] seats;
@@ -306,6 +310,8 @@ public sealed class LocalControlServer : MonoBehaviour
         ExpireDisconnectedLobbySeats();
         while (pendingMessages.TryDequeue(out PendingMessage pending))
             ProcessMessage(pending);
+
+        UpdateBots();
 
         if (game != null)
         {
@@ -616,6 +622,12 @@ public sealed class LocalControlServer : MonoBehaviour
                     response.success = SelectArmy(session, command.army, command.playerName, out response.message);
                     stateChanged = response.success;
                 }
+                else if (command.type == "toggleBot")
+                {
+                    response.type = "selectionResult";
+                    response.success = ToggleBot(command.army, out response.message);
+                    stateChanged = response.success;
+                }
                 else if (command.type == "setHeroTargetPriority")
                 {
                     response.type = "objectiveSettingsResult";
@@ -694,10 +706,7 @@ public sealed class LocalControlServer : MonoBehaviour
                         }
                         response.success = true;
                         response.message = "Confirmación de reinicio registrada.";
-                        int votes = 0;
-                        foreach (bool requested in restartRequestedByArmy)
-                            if (requested) votes++;
-                        if (votes == restartRequestedByArmy.Length)
+                        if (HasRequiredVotes(restartRequestedByArmy))
                         {
                             restartTriggered = true;
                             game.RestartFinishedMatch();
@@ -706,7 +715,7 @@ public sealed class LocalControlServer : MonoBehaviour
                             Array.Clear(pauseRequestedByArmy, 0, pauseRequestedByArmy.Length);
                             Array.Clear(continueRequestedByArmy, 0, continueRequestedByArmy.Length);
                             restartTriggered = false;
-                            response.message = "Los tres jugadores confirmaron. Nueva partida iniciada.";
+                            response.message = "Todos los jugadores confirmaron. Nueva partida iniciada.";
                             stateChanged = true;
                         }
                     }
@@ -724,19 +733,19 @@ public sealed class LocalControlServer : MonoBehaviour
                         votes[session.ArmyIndex] = true;
                         int readyCount = CountVotes(votes);
                         response.success = true;
-                        if (readyCount == votes.Length)
+                        if (HasRequiredVotes(votes))
                         {
                             bool pauseNow = !game.IsPaused;
                             Array.Clear(pauseRequestedByArmy, 0, pauseRequestedByArmy.Length);
                             Array.Clear(continueRequestedByArmy, 0, continueRequestedByArmy.Length);
                             game.SetPaused(pauseNow);
-                            response.message = pauseNow ? "Los tres jugadores han solicitado la pausa." : "Los tres jugadores han solicitado continuar.";
+                            response.message = pauseNow ? "Todos los jugadores han solicitado la pausa." : "Todos los jugadores han solicitado continuar.";
                         }
                         else
                         {
                             response.message = game.IsPaused
-                                ? "Solicitud para continuar registrada (" + readyCount + "/3)."
-                                : "Solicitud de pausa registrada (" + readyCount + "/3).";
+                                ? "Solicitud para continuar registrada (" + readyCount + "/" + RequiredVoteCount + ")."
+                                : "Solicitud de pausa registrada (" + readyCount + "/" + RequiredVoteCount + ").";
                         }
                         stateChanged = true;
                     }
@@ -899,6 +908,127 @@ public sealed class LocalControlServer : MonoBehaviour
             message = "Plaza de " + army + " asignada. Esperando a los otros ejércitos.";
         }
         return true;
+    }
+
+    private bool ToggleBot(string armyName, out string message)
+    {
+        message = null;
+        if (game == null || game.Status != TriunviratoGame.MatchStatus.WaitingForPlayers || developerToken != null)
+        {
+            message = "La sala ya no admite cambios.";
+            return false;
+        }
+        if (!TryParseArmy(armyName, out ArmyType army))
+        {
+            message = "Ejército desconocido.";
+            return false;
+        }
+        int index = (int)army;
+        if (armySeats[index] == BotSeatToken)
+        {
+            armySeats[index] = null;
+            message = "Bot retirado. La plaza está libre.";
+            return true;
+        }
+        if (armySeats[index] != null)
+        {
+            message = "Ese ejército ya está elegido por un jugador.";
+            return false;
+        }
+        armySeats[index] = BotSeatToken;
+        message = "Ejército controlado por un bot.";
+        if (AllArmiesOccupied() && game.TryStartMatch())
+            message += " Los tres ejércitos están listos; comienza la partida.";
+        return true;
+    }
+
+    private void UpdateBots()
+    {
+        if (game == null || game.Status != TriunviratoGame.MatchStatus.InProgress || game.IsPaused ||
+            Time.unscaledTime < nextBotThinkTime)
+            return;
+
+        nextBotThinkTime = Time.unscaledTime + BotThinkInterval;
+        for (int i = 0; i < armySeats.Length; i++)
+        {
+            if (armySeats[i] != BotSeatToken) continue;
+            ArmyType army = (ArmyType)i;
+            TryBotChooseUpgrade(army);
+            TryBotActivateAbilities(army);
+        }
+    }
+
+    private void TryBotChooseUpgrade(ArmyType army)
+    {
+        TriunviratoGame.UpgradeOffer[] offers = game.GetUpgradeOffers(army);
+        if (offers == null || offers.Length == 0) return;
+
+        TriunviratoGame.UpgradeOffer best = null;
+        int bestScore = int.MinValue;
+        foreach (TriunviratoGame.UpgradeOffer offer in offers)
+        {
+            if (offer == null || string.IsNullOrEmpty(offer.offerToken) || offer.id == "unavailable") continue;
+            int score = GetBotUpgradeScore(offer);
+            if (score > bestScore)
+            {
+                best = offer;
+                bestScore = score;
+            }
+        }
+        if (best != null && game.TrySelectUpgrade(army, best.id, best.offerToken, out _))
+            Debug.Log("Bot de " + army + " eligió la mejora: " + best.name + " (" + best.id + ").", this);
+    }
+
+    private static int GetBotUpgradeScore(TriunviratoGame.UpgradeOffer offer)
+    {
+        int score;
+        switch (offer.id)
+        {
+            case "hero_damage": score = 120; break;
+            case "hero_speed": score = 105; break;
+            case "hero_range": score = 90; break;
+            case "hero_splash": score = 82; break;
+            case "unlock_tower_tierra":
+            case "unlock_tower_aire":
+            case "unlock_tower_mar": score = 100; break;
+            case "tower_damage": score = 76; break;
+            case "tower_speed": score = 68; break;
+            case "tower_range": score = 58; break;
+            case "experience_multiplier": score = 52; break;
+            case "luck": score = 40; break;
+            default:
+                score = offer.id.StartsWith("unlock_", StringComparison.Ordinal) ? 86 :
+                    offer.isSpecialAbility ? 48 : 30;
+                break;
+        }
+        return score + Mathf.Clamp(offer.stars, 1, 3) * 2;
+    }
+
+    private void TryBotActivateAbilities(ArmyType army)
+    {
+        if (army == ArmyType.Aire)
+        {
+            if (game.IsSpecialAbilityUnlocked(army, "fire_rage") && game.CanActivateFireRage(ArmyType.Aire))
+                game.TryActivateSpecial(army, "fire_rage", "aire", out _, false);
+            if (game.IsSpecialAbilityUnlocked(army, "hero_clone") && game.CanActivateClone())
+                game.TryActivateSpecial(army, "hero_clone", out _, false);
+        }
+        else if (army == ArmyType.Tierra)
+        {
+            if (game.IsSpecialAbilityUnlocked(army, "knight_summon") && game.CanActivateKnightSummon())
+                game.TryActivateSpecial(army, "knight_summon", out _, false);
+            if (game.IsSpecialAbilityUnlocked(army, "war_blessing") && game.CanActivateWarBlessing(ArmyType.Tierra))
+                game.TryActivateSpecial(army, "war_blessing", "tierra", out _, false);
+        }
+        else if (army == ArmyType.Mar)
+        {
+            if (game.IsSpecialAbilityUnlocked(army, "water_tornado") && game.CanActivateWaterTornado())
+                game.TryActivateSpecial(army, "water_tornado", out _, false);
+            if (game.IsSpecialAbilityUnlocked(army, "electric_bird") && game.CanActivateElectricBird())
+                game.TryActivateSpecial(army, "electric_bird", out _, false);
+        }
+
+        if (game.CanActivateSpecial(army)) game.TryActivateSpecial(army, out _, false);
     }
 
     private bool SetHeroTargetPriority(PlayerSession session, string armyName, string priority, out string message)
@@ -1255,6 +1385,7 @@ public sealed class LocalControlServer : MonoBehaviour
             currentWave = game != null ? game.CurrentWave : 0,
             waveInProgress = game != null && game.IsWaveInProgress,
             restartRequestCount = CountRestartRequests(),
+            requiredVoteCount = RequiredVoteCount,
             paused = game != null && game.IsPaused,
             readyPlayerCount = ReadyPlayerCount,
             seats = new[]
@@ -1282,8 +1413,8 @@ public sealed class LocalControlServer : MonoBehaviour
         return new SeatState
         {
             army = army.ToString().ToLowerInvariant(),
-            status = occupied ? "occupied" : "free",
-            connected = ownerSession != null && ownerSession.Connected,
+            status = owner == BotSeatToken ? "bot" : occupied ? "occupied" : "free",
+            connected = owner == BotSeatToken || (ownerSession != null && ownerSession.Connected),
             selectedByMe = session != null && owner == session.Token
         };
     }
@@ -1436,13 +1567,32 @@ public sealed class LocalControlServer : MonoBehaviour
         return count;
     }
 
-    private static int CountVotes(bool[] votes)
+    private int CountVotes(bool[] votes)
     {
         int count = 0;
         if (votes != null)
-            foreach (bool vote in votes)
-                if (vote) count++;
+            for (int i = 0; i < votes.Length && i < armySeats.Length; i++)
+                if (armySeats[i] != BotSeatToken && votes[i]) count++;
         return count;
+    }
+
+    private int RequiredVoteCount
+    {
+        get
+        {
+            int count = 0;
+            for (int i = 0; i < armySeats.Length; i++)
+                if (armySeats[i] != BotSeatToken) count++;
+            return count;
+        }
+    }
+
+    private bool HasRequiredVotes(bool[] votes)
+    {
+        if (votes == null) return false;
+        for (int i = 0; i < armySeats.Length; i++)
+            if (armySeats[i] != BotSeatToken && !votes[i]) return false;
+        return true;
     }
 
     private UpgradeOption[] CreateUpgradeOptions(ArmyType army)
